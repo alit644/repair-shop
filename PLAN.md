@@ -53,9 +53,9 @@
   - `app/login/page.tsx` — صفحة تسجيل الدخول (Static Shell).
   - `proxy.ts` — فحص سريع للكوكي على `/dashboard/:path*` و `/login`.
 - **شرط الإنجاز (Done):**
-  - [ ] زيارة `/dashboard` بدون تسجيل تحوّل فوراً إلى `/login` عبر `proxy.ts`.
-  - [ ] تسجيل الدخول بحساب `admin` أو `tech` ينشئ كوكي `HttpOnly` ويحوّل إلى `/dashboard`.
-  - [ ] `code review` وفق قائمة [ARCHITECTURE.md](./ARCHITECTURE.md) + `tsc --noEmit`.
+  - [x] زيارة `/dashboard` بدون تسجيل تحوّل فوراً إلى `/login` عبر `proxy.ts`.
+  - [x] تسجيل الدخول بحساب `admin` أو `tech` ينشئ كوكي `HttpOnly` ويحوّل إلى `/dashboard`.
+  - [x] `code review` وفق قائمة [ARCHITECTURE.md](./ARCHITECTURE.md) + `tsc --noEmit`.
 
 ---
 
