@@ -1,19 +1,16 @@
 import { config } from "dotenv";
 config({ path: ".env.local" });
 
-import { randomBytes, scrypt as scryptCallback } from "node:crypto";
-import { promisify } from "node:util";
-import { eq } from "drizzle-orm";
+import bcrypt from "bcryptjs";
+import { eq, sql as drizzleSql } from "drizzle-orm";
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 import * as schema from "./schema";
 
-const scrypt = promisify(scryptCallback);
+const SALT_ROUNDS = 10;
 
 async function hashPassword(password: string): Promise<string> {
-  const salt = randomBytes(16).toString("hex");
-  const derivedKey = (await scrypt(password, salt, 64)) as Buffer;
-  return `${salt}:${derivedKey.toString("hex")}`;
+  return bcrypt.hash(password, SALT_ROUNDS);
 }
 
 async function seed() {
@@ -46,7 +43,15 @@ async function seed() {
     },
   ];
 
-  await db.insert(schema.users).values(seedUsers).onConflictDoNothing();
+  await db
+    .insert(schema.users)
+    .values(seedUsers)
+    .onConflictDoUpdate({
+      target: schema.users.email,
+      set: {
+        passwordHash: drizzleSql`excluded.password_hash`,
+      },
+    });
 
   const [admin] = await db
     .select({ id: schema.users.id })
