@@ -25,9 +25,9 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "مَدارج — تطبيق بودكاست صوتي مستقل بلا خوارزمية",
+  title: "منضدة الصيانة | نظام إدارة ورشة الأجهزة",
   description:
-    "طابور استماع صوتي مستقل يرتّب الحلقات بامتداد موجتها ومدّتها، بلا توصيات آلية ولا بطاقات متشابهة.",
+    "نظام إدارة ورشة صيانة الأجهزة الإلكترونية: استلام، فحص، تتبّع حيّ عبر QR.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -37,7 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       dir="rtl"
       className={`${changa.variable} ${plexArabic.variable} ${plexMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-turmeric text-cacao font-sans selection:bg-annatto selection:text-coconut overflow-x-hidden">
+      <body className="min-h-full bg-ground text-ink font-sans selection:bg-accent selection:text-accent-ink overflow-x-hidden">
         {children}
       </body>
     </html>
