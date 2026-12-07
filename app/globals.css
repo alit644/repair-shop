@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+@theme inline {
+  --font-sans: var(--font-arabic), system-ui, sans-serif;
+  --font-mono: var(--font-mono-tech), ui-monospace, monospace;
+}
+
 @theme {
   --color-ground: #111315;
   --color-surface: #171a1d;
@@ -18,6 +23,27 @@
   --color-danger: #f08a8e;
   --color-danger-bg: #261517;
   --color-danger-line: #5c282c;
+
+  /* Semantic repair stage tokens */
+  --color-stage-received: #93b4d8;
+  --color-stage-received-bg: #151e28;
+  --color-stage-received-line: #2b3e52;
+
+  --color-stage-diagnosing: #d99b38;
+  --color-stage-diagnosing-bg: #241c11;
+  --color-stage-diagnosing-line: #4f3c1c;
+
+  --color-stage-waiting: #de8b76;
+  --color-stage-waiting-bg: #261814;
+  --color-stage-waiting-line: #543128;
+
+  --color-stage-ready: #74c295;
+  --color-stage-ready-bg: #132219;
+  --color-stage-ready-line: #264a35;
+
+  --color-stage-delivered: #949ca6;
+  --color-stage-delivered-bg: #1a1d21;
+  --color-stage-delivered-line: #323840;
 }
 
 @layer base {
