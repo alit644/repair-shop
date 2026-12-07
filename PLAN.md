@@ -36,9 +36,9 @@
     3. **`repairLogs`**: `id`, `repairId` (FK → `repairs.id`, cascade), `actorId` (FK → `users.id`), `fromStatus`, `toStatus`, `note`, `createdAt`.
   - `db/seed.ts` — إنشاء حساب `admin` + حساب `tech` + 5 أجهزة تجريبية.
 - **شرط الإنجاز (Done):**
-  - [ ] تشغيل `npx drizzle-kit push` بنجاح.
-  - [ ] تشغيل `db/seed.ts` بنجاح.
-  - [ ] `npx tsc --noEmit` بدون أخطاء + Merge إلى `main`.
+  - [x] تشغيل `npx drizzle-kit push` بنجاح.
+  - [x] تشغيل `db/seed.ts` بنجاح.
+  - [x] `npx tsc --noEmit` بدون أخطاء + Merge إلى `main`.
 
 ---
 
