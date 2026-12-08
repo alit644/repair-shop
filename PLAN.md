@@ -96,7 +96,7 @@
   - `features/repairs/actions.ts` — إضافة `generateCustomerNoteAction` (محمي بالجلسة + Structured Output بـ Zod).
   - تحديث `app/dashboard/[id]/page.tsx` بزر "توليد ملخّص للزبون".
 - **شرط الإنجاز (Done):**
-  - [ ] الزر محمي بالجلسة، ويحفظ الملخّص في `customerNote` ليظهر للزبون في `/track/[code]`.
+  - [x] الزر محمي بالجلسة، ويحفظ الملخّص في `customerNote` ليظهر للزبون في `/track/[code]`.
 
 ---
 
