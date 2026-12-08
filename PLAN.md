@@ -104,5 +104,5 @@
 - **الهدف:** التأكد أن التطبيق جاهز للإنتاج بالكامل.
 - **الخطوات:**
   - [ ] تفعيل `reactCompiler: true` في `next.config.ts` (اختياري).
-  - [ ] تشغيل `npx next typegen` و `npx tsc --noEmit`.
-  - [ ] تشغيل `pnpm build` وفحص تقرير المسارات (Static / Cached / Dynamic).
+  - [x] تشغيل `npx next typegen` و `npx tsc --noEmit`.
+  - [x] تشغيل `pnpm build` وفحص تقرير المسارات (Static / Cached / Dynamic).
