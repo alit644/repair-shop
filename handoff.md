@@ -31,8 +31,8 @@
 - **DB & Auth:** Neon PostgreSQL (`@neondatabase/serverless`) + `drizzle-orm` + `jose` (`6.3.0`) + `bcryptjs` (`3.0.3`)
 - **Env:** `.env.local` يحتوي على `DATABASE_URL` و `AUTH_SECRET` (لا تعرض محتواه أبداً).
 - **حالة Git:**
-  - تم دمج PR #1 (`feat/auth-dal`) في `main` (`09d63ef`).
-  - **الفرع النشط حالياً:** `feat/repairs-dashboard` (جاهز لبداية المرحلة 3).
+  - تم دمج PR #1 (`feat/auth-dal`) و PR #2 (`feat/repairs-dashboard`) والمرحلة 4 جاهزة للدمج عبر PR #3 (`feat/public-tracking`).
+  - **الخطوة التالية في Git:** دمج `feat/public-tracking` في `main` ثم إنشاء فرع `feat/ai-customer-summary` لبداية المرحلة 5.
   - نتبع **GitHub Flow + Conventional Commits** (فرع لكل مرحلة → PR على GitHub → Merge إلى `main`).
 - **ملاحظة تقنية:** عند التبديل بين فروع Git أثناء تشغيل `pnpm dev` قد يتلف كاش Turbopack؛ الحل إيقاف السيرفر وحذف `.next` ثم إعادة التشغيل.
 
@@ -63,29 +63,32 @@
   - `features/auth/components/device-blueprint.tsx` + `login-form.tsx` + `app/login/page.tsx`: واجهة دخول غير تقليدية بتخطيط منقسم ومخطط CAD SVG للقطع الداخلية لجهاز إلكتروني.
   - `proxy.ts`: حماية فورية بدون وميض على `["/dashboard/:path*", "/login"]`.
   - `app/dashboard/page.tsx`: صفحة اختبار أولية محمية بـ `<Suspense>` + `requireCurrentUser()` + زر `logoutUser`.
+- ✅ **المرحلة 3 — لوحة الأجهزة الأساسية (`feat/repairs-dashboard` — مدمجة عبر PR #2):**
+  - `app/globals.css` + `app/layout.tsx`: إضافة Design Tokens دلالية للمراحل الخمس (`stage-received` .. `stage-delivered`) + `@theme inline` للخطوط.
+  - `features/repairs/types.ts`: `REPAIR_STATUS_META`، `isRepairStatus`، و Safe DTOs (`RepairListItem`, `TechnicianOption`, `RepairStatusCounts`).
+  - `features/repairs/queries.ts`: `getTechnicians()` و `getRepairsForCurrentUser(status?)` مع دالة داخلية غير مُصدَّرة `fetchRepairsCached` (`"use cache"` + `cacheLife("minutes")` + `cacheTag("repairs")`) + `leftJoin` مع `users` + صلاحيات `admin`/`tech` + حساب `counts`.
+  - `features/repairs/actions.ts`: `createRepairAction` و `updateRepairStatusAction` مع `requireCurrentUser()` + فحص الدور/الملكية + `updateTag("repairs")` و `updateTag(\`repair:\${code}\`)` + تسجيل `repair_logs` داخل `after()`.
+  - `features/repairs/components/`: `status-filter-rail.tsx` (شريط المراحل والعدادات المتصل)، `create-repair-form.tsx` (مع إخفاء تلقائي لرسالة النجاح بعد 4 ثوانٍ + زر إغلاق)، `repairs-list.tsx` (`useOptimistic` + `useTransition` + شرطات المعايرة الخمس).
+  - `app/dashboard/page.tsx`: Static Shell + `<Suspense>` يمرّر `searchParams` بدون `await` خارج الـ Suspense.
+- ✅ **المرحلة 4 — صفحة التتبّع العامة + تفاصيل الجهاز و QR Code (`feat/public-tracking`):**
+  - `features/tracking/types.ts` + `features/tracking/queries.ts`: `getPublicRepairByCode(code)` بـ `"use cache"` + `cacheLife("hours")` + `cacheTag(\`repair:\${normalizedCode}\`)` + Safe Public DTO بدون رقم الهاتف.
+  - `features/tracking/components/tracking-timeline.tsx` + `app/track/[code]/page.tsx` + `not-found.tsx`: صفحة الزبون العامة بدون تسجيل دخول + خط زمني للمراحل الخمس + 404.
+  - `features/repairs/queries.ts`: إضافة `getRepairById(repairId)` المحمية بـ `requireCurrentUser()` + فحص الدور/الملكية (`404` عند عدم الصلاحية) + جلب `repair_logs`.
+  - `features/repairs/components/repair-status-select.tsx` + `repair-logs-list.tsx` + `features/tracking/components/tracking-qr-card.tsx` (`qrcode.react` + زر طباعة وصل الزبون بـ `print:` + زر النسخ) + `app/dashboard/[id]/page.tsx` + `not-found.tsx`.
 
 ---
 
 ## 4. من أين تبدأ الجلسة القادمة؟ (الخطوة التالية مباشرة)
 
-### 🎯 المرحلة 3 — لوحة الأجهزة الأساسية (على الفرع النشط `feat/repairs-dashboard`)
+### 🎯 المرحلة 5 — لمسة الذكاء الاصطناعي (`feat/ai-customer-summary`)
+> **تذكير مهم بأسلوب الشغل:** اكتب **ملفاً واحداً فقط في كل مرة** واشرحه بالتفصيل ثم انتظر موافقة المستخدم قبل الانتقال للملف التالي!
 راجع تفاصيلها الكاملة في `PLAN.md`:
-1. **`features/repairs/types.ts`**: ثوابت الحالات الخمس، التسميات العربية، وألوانها من Tokens.
-2. **واجهة `/dashboard` (تُبنى أولاً بتصميم منضدة الصيانة وفق مهارات التصميم):**
-   - عدادات الحالات + تبويبات فلترة (`searchParams` داخل `<Suspense>`).
-   - نموذج استلام جهاز جديد (`createRepairAction` — مع توليد `trackingCode` مثل `RP-XXXX` واختيار التقني للمدير).
-   - قائمة/جدول الأجهزة مع تغيير الحالة الفوري بـ **`useOptimistic`**.
-3. **`features/repairs/queries.ts`**:
-   - `getRepairsForCurrentUser(status?)`: المدير يرى كل الأجهزة، والتقني يرى الأجهزة المسندة له فقط (`where(eq(repairs.technicianId, user.id))`).
-   - `getTechnicians()`: قائمة التقنيين الآمنة (`id`, `name` فقط) لقائمة الإسناد.
-4. **`features/repairs/actions.ts`**:
-   - `createRepairAction`: تحقق من `requireCurrentUser()` + Validation + توليد `trackingCode` + `updateTag(...)` + تسجيل أولي في `repair_logs` داخل **`after()`**.
-   - `updateRepairStatusAction`: تحقق من `requireCurrentUser()` + فحص الدور/الملكية + تحديث Neon + `updateTag(...)` + تسجيل الحركة في `repair_logs` داخل **`after()`** من `next/server`.
+1. **`lib/ai.ts`**: إعداد Vercel AI SDK (`ai` + المزوّد المختار).
+2. **`features/repairs/actions.ts`**: إضافة `generateCustomerNoteAction` (محمي بـ `requireCurrentUser()` + فحص الدور/الملكية + Structured Output بـ Zod + حفظ في `customerNote` + `updateTag("repairs")` و `updateTag(\`repair:\${code}\`)`).
+3. **تحديث `/dashboard/[id]`**: نموذج ملاحظة الفني + زر «توليد ملخّص للزبون + رسالة واتساب جاهزة».
 
-### 🔜 المراحل المتبقية بعد المرحلة 3 (في `PLAN.md`):
-- **المرحلة 4 (`feat/public-tracking`):** صفحة الزبون العامة `/track/[code]` بـ `"use cache"` + `cacheTag(\`repair:\${code}\`)` + `notFound()` + صفحة `/dashboard/[id]` مع سجل الحركات و **QR Code**.
-- **المرحلة 5 (`feat/ai-customer-summary`):** Vercel AI SDK (`ai`) لتوليد ملخّص واضح للزبون من ملاحظة الفني التقنية.
-- **المرحلة 6 (`chore/production-polish`):** `reactCompiler: true` + `pnpm build` وفحص تقرير المسارات.
+### 🔜 المرحلة الأخيرة بعد المرحلة 5 (في `PLAN.md`):
+- **المرحلة 6 (`chore/production-polish`):** `reactCompiler: true` + `npx next typegen` + `npx tsc --noEmit` + `pnpm build` وفحص تقرير المسارات.
 
 ---
 
