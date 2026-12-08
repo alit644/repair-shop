@@ -1,12 +1,13 @@
 import { db } from "@/db";
 import { requireCurrentUser } from "../auth/dal";
 import type {
+  RepairDetail,
   RepairListItem,
   RepairStatus,
   RepairStatusCounts,
   TechnicianOption,
 } from "./types";
-import { repairs, users } from "@/db/schema";
+import { repairLogs, repairs, users } from "@/db/schema";
 import { asc, desc, eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 
@@ -94,4 +95,59 @@ export async function getTechnicians(): Promise<TechnicianOption[]> {
     .from(users)
     .where(eq(users.role, "tech"))
     .orderBy(asc(users.name));
+}
+
+
+export async function getRepairById(
+  repairId: number,
+): Promise<RepairDetail | null> {
+  const user = await requireCurrentUser();
+
+  const [repair] = await db
+    .select({
+      id: repairs.id,
+      trackingCode: repairs.trackingCode,
+      customerName: repairs.customerName,
+      customerPhone: repairs.customerPhone,
+      deviceModel: repairs.deviceModel,
+      issueDescription: repairs.issueDescription,
+      customerNote: repairs.customerNote,
+      status: repairs.status,
+      estimatedCost: repairs.estimatedCost,
+      technicianId: repairs.technicianId,
+      technicianName: users.name,
+      createdAt: repairs.createdAt,
+      updatedAt: repairs.updatedAt,
+    })
+    .from(repairs)
+    .leftJoin(users, eq(repairs.technicianId, users.id))
+    .where(eq(repairs.id, repairId))
+    .limit(1);
+
+  if (!repair) {
+    return null;
+  }
+
+  if (user.role !== "admin" && repair.technicianId !== user.id) {
+    return null;
+  }
+
+  const logs = await db
+    .select({
+      id: repairLogs.id,
+      fromStatus: repairLogs.fromStatus,
+      toStatus: repairLogs.toStatus,
+      note: repairLogs.note,
+      actorName: users.name,
+      createdAt: repairLogs.createdAt,
+    })
+    .from(repairLogs)
+    .leftJoin(users, eq(repairLogs.actorId, users.id))
+    .where(eq(repairLogs.repairId, repair.id))
+    .orderBy(desc(repairLogs.createdAt));
+
+  return {
+    ...repair,
+    logs,
+  };
 }

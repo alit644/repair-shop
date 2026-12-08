@@ -123,3 +123,16 @@ export type CreateRepairActionState = {
 export type UpdateRepairStatusResult = {
   error?: string;
 };
+
+export type RepairLogItem = {
+  id: number;
+  fromStatus: RepairStatus | null;
+  toStatus: RepairStatus;
+  note: string | null;
+  actorName: string | null;
+  createdAt: Date;
+};
+
+export type RepairDetail = RepairListItem & {
+  logs: RepairLogItem[];
+};
