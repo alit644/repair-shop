@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="Workshop Dashboard showcase">
+  <defs>
+    <pattern id="cadGrid2" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1b1f24" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="630" fill="#111315"/>
+  <rect width="1200" height="630" fill="url(#cadGrid2)"/>
+  <rect x="32" y="32" width="1136" height="566" rx="8" fill="#111315" fill-opacity="0.92" stroke="#24282e" stroke-width="1.5"/>
+
+  <!-- Top bar -->
+  <line x1="32" y1="84" x2="1168" y2="84" stroke="#24282e" stroke-width="1"/>
+  <text x="64" y="63" fill="#d99b38" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="600" letter-spacing="1.5">02 // BENCH DASHBOARD (/dashboard)</text>
+  <text x="1136" y="63" text-anchor="end" fill="#7d8590" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12">ROLE-BASED · USEOPTIMISTIC · SUSPENSE PPR</text>
+
+  <!-- Unified 6-slot Filter Rail -->
+  <rect x="64" y="108" width="170" height="66" rx="6" fill="#1d2126" stroke="#d99b38" stroke-width="1.4"/>
+  <text x="80" y="130" fill="#7d8590" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">ALL</text>
+  <circle cx="218" cy="126" r="3.5" fill="#d99b38"/>
+  <text x="80" y="158" fill="#eef0f3" font-family="system-ui, sans-serif" font-size="14" font-weight="600">All Devices</text>
+  <text x="218" y="159" text-anchor="end" fill="#eef0f3" font-family="ui-monospace, monospace" font-size="18" font-weight="700">12</text>
+
+  <rect x="244" y="108" width="170" height="66" rx="6" fill="#171a1d" stroke="#24282e" stroke-width="1.2"/>
+  <text x="260" y="130" fill="#7d8590" font-family="ui-monospace, monospace" font-size="11">01</text>
+  <circle cx="398" cy="126" r="3.5" fill="#93b4d8"/>
+  <text x="260" y="158" fill="#a6aeb8" font-family="system-ui, sans-serif" font-size="14" font-weight="600">Received</text>
+  <text x="398" y="159" text-anchor="end" fill="#eef0f3" font-family="ui-monospace, monospace" font-size="18" font-weight="700">3</text>
+
+  <rect x="424" y="108" width="170" height="66" rx="6" fill="#241c11" stroke="#4f3c1c" stroke-width="1.2"/>
+  <text x="440" y="130" fill="#d99b38" font-family="ui-monospace, monospace" font-size="11">02</text>
+  <circle cx="578" cy="126" r="3.5" fill="#d99b38"/>
+  <text x="440" y="158" fill="#d99b38" font-family="system-ui, sans-serif" font-size="14" font-weight="600">Diagnosing</text>
+  <text x="578" y="159" text-anchor="end" fill="#eef0f3" font-family="ui-monospace, monospace" font-size="18" font-weight="700">4</text>
+
+  <rect x="604" y="108" width="170" height="66" rx="6" fill="#171a1d" stroke="#24282e" stroke-width="1.2"/>
+  <text x="620" y="130" fill="#7d8590" font-family="ui-monospace, monospace" font-size="11">03</text>
+  <circle cx="758" cy="126" r="3.5" fill="#de8b76"/>
+  <text x="620" y="158" fill="#a6aeb8" font-family="system-ui, sans-serif" font-size="14" font-weight="600">Waiting Parts</text>
+  <text x="758" y="159" text-anchor="end" fill="#eef0f3" font-family="ui-monospace, monospace" font-size="18" font-weight="700">2</text>
+
+  <rect x="784" y="108" width="170" height="66" rx="6" fill="#171a1d" stroke="#24282e" stroke-width="1.2"/>
+  <text x="800" y="130" fill="#7d8590" font-family="ui-monospace, monospace" font-size="11">04</text>
+  <circle cx="938" cy="126" r="3.5" fill="#74c295"/>
+  <text x="800" y="158" fill="#a6aeb8" font-family="system-ui, sans-serif" font-size="14" font-weight="600">Ready</text>
+  <text x="938" y="159" text-anchor="end" fill="#eef0f3" font-family="ui-monospace, monospace" font-size="18" font-weight="700">2</text>
+
+  <rect x="964" y="108" width="172" height="66" rx="6" fill="#171a1d" stroke="#24282e" stroke-width="1.2"/>
+  <text x="980" y="130" fill="#7d8590" font-family="ui-monospace, monospace" font-size="11">05</text>
+  <circle cx="1120" cy="126" r="3.5" fill="#949ca6"/>
+  <text x="980" y="158" fill="#a6aeb8" font-family="system-ui, sans-serif" font-size="14" font-weight="600">Delivered</text>
+  <text x="1120" y="159" text-anchor="end" fill="#eef0f3" font-family="ui-monospace, monospace" font-size="18" font-weight="700">1</text>
+
+  <!-- Left Column: Ticket Queue -->
+  <!-- Ticket 1 -->
+  <rect x="64" y="198" width="690" height="156" rx="6" fill="#171a1d" stroke="#353b44" stroke-width="1.2"/>
+  <rect x="64" y="198" width="5" height="156" rx="2" fill="#d99b38"/>
+  <text x="88" y="228" fill="#d99b38" font-family="ui-monospace, monospace" font-size="15" font-weight="700">RP-1001</text>
+  <rect x="172" y="211" width="118" height="24" rx="4" fill="#241c11" stroke="#4f3c1c"/>
+  <text x="231" y="227" text-anchor="middle" fill="#d99b38" font-family="ui-monospace, monospace" font-size="11" font-weight="600">02 DIAGNOSING</text>
+  <!-- 5 calibration pips -->
+  <rect x="610" y="219" width="22" height="6" rx="1" fill="#d99b38"/>
+  <rect x="636" y="219" width="22" height="6" rx="1" fill="#d99b38"/>
+  <rect x="662" y="219" width="22" height="6" rx="1" fill="#24282e"/>
+  <rect x="688" y="219" width="22" height="6" rx="1" fill="#24282e"/>
+  <rect x="714" y="219" width="22" height="6" rx="1" fill="#24282e"/>
+
+  <line x1="88" y1="246" x2="736" y2="246" stroke="#24282e" stroke-width="1"/>
+  <text x="88" y="276" fill="#eef0f3" font-family="system-ui, sans-serif" font-size="20" font-weight="700">MacBook Pro M2 14"</text>
+  <text x="88" y="302" fill="#a6aeb8" font-family="system-ui, sans-serif" font-size="14">No power via USB-C port, mild heat near charging IC.</text>
+
+  <!-- Inline optimistic select -->
+  <rect x="556" y="264" width="180" height="38" rx="5" fill="#111315" stroke="#d99b38" stroke-width="1.2"/>
+  <text x="572" y="288" fill="#eef0f3" font-family="ui-monospace, monospace" font-size="12">02 — Diagnosing ▾</text>
+
+  <line x1="88" y1="322" x2="736" y2="322" stroke="#24282e" stroke-width="1"/>
+  <text x="88" y="343" fill="#7d8590" font-family="system-ui, sans-serif" font-size="12">Customer: <tspan fill="#eef0f3">Omar Al-Hassan</tspan>   ·   Tech: <tspan fill="#eef0f3">Khaled</tspan>   ·   Estimate: <tspan fill="#eef0f3" font-family="ui-monospace, monospace">350 SAR</tspan></text>
+
+  <!-- Ticket 2 -->
+  <rect x="64" y="372" width="690" height="156" rx="6" fill="#171a1d" stroke="#24282e" stroke-width="1.2"/>
+  <rect x="64" y="372" width="5" height="156" rx="2" fill="#74c295"/>
+  <text x="88" y="402" fill="#d99b38" font-family="ui-monospace, monospace" font-size="15" font-weight="700">RP-1003</text>
+  <rect x="172" y="385" width="96" height="24" rx="4" fill="#132219" stroke="#264a35"/>
+  <text x="220" y="401" text-anchor="middle" fill="#74c295" font-family="ui-monospace, monospace" font-size="11" font-weight="600">04 READY</text>
+  <!-- 5 calibration pips -->
+  <rect x="610" y="393" width="22" height="6" rx="1" fill="#74c295"/>
+  <rect x="636" y="393" width="22" height="6" rx="1" fill="#74c295"/>
+  <rect x="662" y="393" width="22" height="6" rx="1" fill="#74c295"/>
+  <rect x="688" y="393" width="22" height="6" rx="1" fill="#74c295"/>
+  <rect x="714" y="393" width="22" height="6" rx="1" fill="#24282e"/>
+
+  <line x1="88" y1="420" x2="736" y2="420" stroke="#24282e" stroke-width="1"/>
+  <text x="88" y="450" fill="#eef0f3" font-family="system-ui, sans-serif" font-size="20" font-weight="700">Dell XPS 13 (9315)</text>
+  <text x="88" y="476" fill="#a6aeb8" font-family="system-ui, sans-serif" font-size="14">Fan cleaned &amp; thermal paste replaced — stress test passed.</text>
+
+  <rect x="556" y="438" width="180" height="38" rx="5" fill="#111315" stroke="#353b44" stroke-width="1.2"/>
+  <text x="572" y="462" fill="#eef0f3" font-family="ui-monospace, monospace" font-size="12">04 — Ready ▾</text>
+
+  <line x1="88" y1="496" x2="736" y2="496" stroke="#24282e" stroke-width="1"/>
+  <text x="88" y="517" fill="#7d8590" font-family="system-ui, sans-serif" font-size="12">Customer: <tspan fill="#eef0f3">Tariq Al-Ali</tspan>   ·   Tech: <tspan fill="#eef0f3">Sara</tspan>   ·   Estimate: <tspan fill="#eef0f3" font-family="ui-monospace, monospace">180 SAR</tspan></text>
+
+  <!-- Right Column: Intake Panel -->
+  <rect x="778" y="198" width="358" height="330" rx="6" fill="#171a1d" stroke="#353b44" stroke-width="1.2"/>
+  <line x1="778" y1="248" x2="1136" y2="248" stroke="#24282e" stroke-width="1"/>
+  <text x="798" y="220" fill="#7d8590" font-family="ui-monospace, monospace" font-size="11">INTAKE // NEW TICKET</text>
+  <text x="798" y="238" fill="#eef0f3" font-family="system-ui, sans-serif" font-size="16" font-weight="700">Register Device</text>
+  <rect x="1046" y="214" width="72" height="24" rx="4" fill="#111315" stroke="#353b44"/>
+  <text x="1082" y="230" text-anchor="middle" fill="#d99b38" font-family="ui-monospace, monospace" font-size="11">RP-XXXX</text>
+
+  <text x="798" y="274" fill="#a6aeb8" font-family="system-ui, sans-serif" font-size="12">Customer &amp; Phone</text>
+  <rect x="798" y="282" width="318" height="36" rx="5" fill="#111315" stroke="#353b44"/>
+  <text x="812" y="305" fill="#7d8590" font-family="system-ui, sans-serif" font-size="13">Khaled Al-Mansour · 0551234567</text>
+
+  <text x="798" y="340" fill="#a6aeb8" font-family="system-ui, sans-serif" font-size="12">Device Model</text>
+  <rect x="798" y="348" width="318" height="36" rx="5" fill="#111315" stroke="#353b44"/>
+  <text x="812" y="371" fill="#7d8590" font-family="system-ui, sans-serif" font-size="13">iPhone 15 Pro — Screen Replacement</text>
+
+  <text x="798" y="406" fill="#a6aeb8" font-family="system-ui, sans-serif" font-size="12">Assign Technician (Admin Only)</text>
+  <rect x="798" y="414" width="318" height="36" rx="5" fill="#111315" stroke="#353b44"/>
+  <text x="812" y="437" fill="#eef0f3" font-family="system-ui, sans-serif" font-size="13">Khaled (Technician) ▾</text>
+
+  <!-- Single primary button -->
+  <rect x="798" y="468" width="318" height="42" rx="5" fill="#d99b38"/>
+  <text x="957" y="494" text-anchor="middle" fill="#111315" font-family="system-ui, sans-serif" font-size="14" font-weight="700">Create Repair Ticket</text>
+
+  <text x="64" y="576" fill="#7d8590" font-family="ui-monospace, monospace" font-size="12">SLIDE 02 / 04 · WORKSHOP DASHBOARD</text>
+  <text x="1136" y="576" text-anchor="end" fill="#7d8590" font-family="ui-monospace, monospace" font-size="12">ADMIN SEES ALL · TECH SEES ASSIGNED ONLY</text>
+</svg>

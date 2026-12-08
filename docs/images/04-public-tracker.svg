@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="Public Live Tracker and Next.js 16 Caching showcase">
+  <defs>
+    <pattern id="cadGrid4" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1b1f24" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="630" fill="#111315"/>
+  <rect width="1200" height="630" fill="url(#cadGrid4)"/>
+  <rect x="32" y="32" width="1136" height="566" rx="8" fill="#111315" fill-opacity="0.92" stroke="#24282e" stroke-width="1.5"/>
+
+  <line x1="32" y1="84" x2="1168" y2="84" stroke="#24282e" stroke-width="1"/>
+  <text x="64" y="63" fill="#d99b38" font-family="ui-monospace, monospace" font-size="13" font-weight="600" letter-spacing="1.5">04 // PUBLIC LIVE TRACKER (/track/[code])</text>
+  <text x="1136" y="63" text-anchor="end" fill="#7d8590" font-family="ui-monospace, monospace" font-size="12">ZERO LOGIN · SAFE PUBLIC DTO · INSTANT REVALIDATION</text>
+
+  <!-- Left: Mobile Phone Live Tracker Preview -->
+  <rect x="86" y="106" width="390" height="438" rx="18" fill="#171a1d" stroke="#353b44" stroke-width="2"/>
+  <rect x="104" y="124" width="354" height="402" rx="10" fill="#111315" stroke="#24282e"/>
+
+  <!-- Mobile header -->
+  <text x="122" y="152" fill="#eef0f3" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Repair Bench</text>
+  <text x="440" y="152" text-anchor="end" fill="#7d8590" font-family="ui-monospace, monospace" font-size="10">LIVE TRACKER</text>
+  <line x1="122" y1="164" x2="440" y2="164" stroke="#24282e"/>
+
+  <!-- Mobile status card -->
+  <rect x="122" y="178" width="318" height="122" rx="6" fill="#171a1d" stroke="#24282e"/>
+  <rect x="122" y="178" width="5" height="122" rx="2" fill="#74c295"/>
+  <text x="140" y="204" fill="#d99b38" font-family="ui-monospace, monospace" font-size="15" font-weight="700">RP-1001</text>
+  <rect x="336" y="188" width="90" height="22" rx="4" fill="#132219" stroke="#264a35"/>
+  <text x="381" y="203" text-anchor="middle" fill="#74c295" font-family="ui-monospace, monospace" font-size="10" font-weight="600">04 READY</text>
+  <text x="140" y="234" fill="#eef0f3" font-family="system-ui, sans-serif" font-size="17" font-weight="700">MacBook Pro M2 14"</text>
+  <text x="140" y="256" fill="#a6aeb8" font-family="system-ui, sans-serif" font-size="12">Repaired &amp; tested — ready for pickup.</text>
+  <!-- 5 pips -->
+  <rect x="140" y="274" width="52" height="6" rx="1" fill="#74c295"/>
+  <rect x="198" y="274" width="52" height="6" rx="1" fill="#74c295"/>
+  <rect x="256" y="274" width="52" height="6" rx="1" fill="#74c295"/>
+  <rect x="314" y="274" width="52" height="6" rx="1" fill="#74c295"/>
+  <rect x="372" y="274" width="52" height="6" rx="1" fill="#24282e"/>
+
+  <!-- Mobile timeline -->
+  <rect x="122" y="314" width="318" height="196" rx="6" fill="#171a1d" stroke="#24282e"/>
+  <text x="140" y="338" fill="#eef0f3" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Repair Timeline</text>
+  <text x="424" y="338" text-anchor="end" fill="#7d8590" font-family="ui-monospace, monospace" font-size="10">STEP 04 / 05</text>
+
+  <circle cx="152" cy="366" r="8" fill="#1d2126" stroke="#353b44"/><text x="152" y="370" text-anchor="middle" fill="#eef0f3" font-size="10">✓</text>
+  <text x="172" y="370" fill="#a6aeb8" font-family="system-ui, sans-serif" font-size="12">01 · Received at bench</text>
+
+  <circle cx="152" cy="398" r="8" fill="#1d2126" stroke="#353b44"/><text x="152" y="402" text-anchor="middle" fill="#eef0f3" font-size="10">✓</text>
+  <text x="172" y="402" fill="#a6aeb8" font-family="system-ui, sans-serif" font-size="12">02 · Diagnosing complete</text>
+
+  <circle cx="152" cy="430" r="8" fill="#1d2126" stroke="#353b44"/><text x="152" y="434" text-anchor="middle" fill="#eef0f3" font-size="10">✓</text>
+  <text x="172" y="434" fill="#a6aeb8" font-family="system-ui, sans-serif" font-size="12">03 · Replacement part installed</text>
+
+  <circle cx="152" cy="462" r="9" fill="#132219" stroke="#74c295" stroke-width="1.5"/><text x="152" y="466" text-anchor="middle" fill="#74c295" font-family="ui-monospace, monospace" font-size="9">04</text>
+  <text x="172" y="466" fill="#74c295" font-family="system-ui, sans-serif" font-size="13" font-weight="700">04 · Ready for Pickup</text>
+
+  <circle cx="152" cy="492" r="8" fill="#111315" stroke="#24282e"/><text x="152" y="496" text-anchor="middle" fill="#7d8590" font-family="ui-monospace, monospace" font-size="9">05</text>
+  <text x="172" y="496" fill="#7d8590" font-family="system-ui, sans-serif" font-size="12">05 · Delivered</text>
+
+  <!-- Right: Production Build & Security Highlights -->
+  <text x="530" y="138" fill="#d99b38" font-family="ui-monospace, monospace" font-size="12" font-weight="600" letter-spacing="1.5">PRODUCTION VERIFIED // NEXT.JS 16</text>
+  <text x="530" y="176" fill="#eef0f3" font-family="system-ui, sans-serif" font-size="30" font-weight="700">Zero-Trust, Cached &amp; Instant.</text>
+
+  <!-- Card 1 -->
+  <rect x="530" y="202" width="588" height="92" rx="6" fill="#171a1d" stroke="#24282e"/>
+  <rect x="530" y="202" width="4" height="92" rx="2" fill="#74c295"/>
+  <text x="552" y="232" fill="#eef0f3" font-family="system-ui, sans-serif" font-size="16" font-weight="700">Cached Public Tracking with Instant Invalidation</text>
+  <text x="552" y="256" fill="#a6aeb8" font-family="system-ui, sans-serif" font-size="13">Cached for hours via "use cache" + cacheTag("repair:RP-1001"),</text>
+  <text x="552" y="276" fill="#a6aeb8" font-family="system-ui, sans-serif" font-size="13">and purged immediately via updateTag() on every technician update.</text>
+
+  <!-- Card 2 -->
+  <rect x="530" y="310" width="588" height="92" rx="6" fill="#171a1d" stroke="#24282e"/>
+  <rect x="530" y="310" width="4" height="92" rx="2" fill="#93b4d8"/>
+  <text x="552" y="340" fill="#eef0f3" font-family="system-ui, sans-serif" font-size="16" font-weight="700">Strict Privacy &amp; Defense in Depth</text>
+  <text x="552" y="364" fill="#a6aeb8" font-family="system-ui, sans-serif" font-size="13">Customer phone numbers, staff emails, and password hashes never leave</text>
+  <text x="552" y="384" fill="#a6aeb8" font-family="system-ui, sans-serif" font-size="13">the DB layer. Every route &amp; Server Action verifies session + ownership.</text>
+
+  <!-- Card 3: Route Build Output -->
+  <rect x="530" y="418" width="588" height="118" rx="6" fill="#171a1d" stroke="#353b44"/>
+  <text x="552" y="444" fill="#7d8590" font-family="ui-monospace, monospace" font-size="11">PNPM BUILD // ROUTE REPORT</text>
+  <text x="552" y="472" fill="#74c295" font-family="ui-monospace, monospace" font-size="13">○  /   ·   /login                        (Static Prerendered)</text>
+  <text x="552" y="496" fill="#d99b38" font-family="ui-monospace, monospace" font-size="13">◐  /dashboard  ·  /dashboard/[id]        (Partial Prerender)</text>
+  <text x="552" y="520" fill="#93b4d8" font-family="ui-monospace, monospace" font-size="13">◐  /track/[code]   ·   ƒ proxy.ts        (PPR + Edge Guard)</text>
+
+  <text x="64" y="576" fill="#7d8590" font-family="ui-monospace, monospace" font-size="12">SLIDE 04 / 04 · PUBLIC TRACKER &amp; ARCHITECTURE</text>
+  <text x="1136" y="576" text-anchor="end" fill="#7d8590" font-family="ui-monospace, monospace" font-size="12">DEPLOYED ON VERCEL + NEON POSTGRESQL</text>
+</svg>

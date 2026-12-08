@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="AI Customer Summary and Printable QR Receipt showcase">
+  <defs>
+    <pattern id="cadGrid3" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#1b1f24" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="630" fill="#111315"/>
+  <rect width="1200" height="630" fill="url(#cadGrid3)"/>
+  <rect x="32" y="32" width="1136" height="566" rx="8" fill="#111315" fill-opacity="0.92" stroke="#24282e" stroke-width="1.5"/>
+
+  <line x1="32" y1="84" x2="1168" y2="84" stroke="#24282e" stroke-width="1"/>
+  <text x="64" y="63" fill="#d99b38" font-family="ui-monospace, monospace" font-size="13" font-weight="600" letter-spacing="1.5">03 // TICKET WORKSPACE (/dashboard/[id])</text>
+  <text x="1136" y="63" text-anchor="end" fill="#7d8590" font-family="ui-monospace, monospace" font-size="12">GEMINI PRO · ZOD OUTPUT · PRINTABLE QR · AUDIT LOGS</text>
+
+  <!-- Left: Gemini AI Summary + WhatsApp -->
+  <rect x="64" y="112" width="676" height="424" rx="6" fill="#171a1d" stroke="#353b44" stroke-width="1.2"/>
+  <line x1="64" y1="164" x2="740" y2="164" stroke="#24282e" stroke-width="1"/>
+  <text x="86" y="136" fill="#d99b38" font-family="ui-monospace, monospace" font-size="11" letter-spacing="1">AI ASSISTANT // VERCEL AI SDK + ZOD</text>
+  <text x="86" y="154" fill="#eef0f3" font-family="system-ui, sans-serif" font-size="17" font-weight="700">Technician Note → Customer Summary &amp; WhatsApp</text>
+  <rect x="634" y="126" width="86" height="24" rx="4" fill="#111315" stroke="#353b44"/>
+  <text x="677" y="142" text-anchor="middle" fill="#a6aeb8" font-family="ui-monospace, monospace" font-size="11">GEMINI PRO</text>
+
+  <!-- Raw tech note -->
+  <text x="86" y="192" fill="#a6aeb8" font-family="system-ui, sans-serif" font-size="12" font-weight="600">1. Rough Technical Input</text>
+  <rect x="86" y="202" width="632" height="58" rx="5" fill="#111315" stroke="#353b44"/>
+  <text x="102" y="226" fill="#a6aeb8" font-family="ui-monospace, monospace" font-size="13">"Charging IC shorted + USB-C port burnt. Part ordered,</text>
+  <text x="102" y="246" fill="#a6aeb8" font-family="ui-monospace, monospace" font-size="13">arrives tomorrow. Est. cost 350 SAR."</text>
+
+  <!-- Structured output: Customer Note -->
+  <text x="86" y="288" fill="#74c295" font-family="ui-monospace, monospace" font-size="11" font-weight="600">2. SAVED TO NEON + LIVE ON /track/RP-1001</text>
+  <rect x="86" y="298" width="632" height="82" rx="5" fill="#132219" stroke="#264a35" stroke-width="1.2"/>
+  <text x="104" y="324" fill="#eef0f3" font-family="system-ui, sans-serif" font-size="14" font-weight="600">We identified a power issue in the charging port and internal charging</text>
+  <text x="104" y="346" fill="#eef0f3" font-family="system-ui, sans-serif" font-size="14" font-weight="600">circuit. The replacement part arrives tomorrow (Est. 350 SAR).</text>
+  <text x="104" y="368" fill="#74c295" font-family="ui-monospace, monospace" font-size="11">✓ updateTag("repair:RP-1001")  ·  ✓ after() audit log recorded</text>
+
+  <!-- Structured output: WhatsApp Draft -->
+  <text x="86" y="408" fill="#a6aeb8" font-family="ui-monospace, monospace" font-size="11">3. READY-TO-SEND WHATSAPP DRAFT</text>
+  <rect x="86" y="418" width="632" height="96" rx="5" fill="#111315" stroke="#24282e"/>
+  <text x="104" y="444" fill="#a6aeb8" font-family="system-ui, sans-serif" font-size="13">Hello Omar, quick update on your MacBook Pro M2 (RP-1001): we ordered the</text>
+  <text x="104" y="464" fill="#a6aeb8" font-family="system-ui, sans-serif" font-size="13">charging component and expect it tomorrow. Track live: /track/RP-1001</text>
+  <rect x="104" y="476" width="150" height="28" rx="4" fill="#132219" stroke="#264a35"/>
+  <text x="179" y="494" text-anchor="middle" fill="#74c295" font-family="system-ui, sans-serif" font-size="12" font-weight="600">Send via WhatsApp</text>
+  <rect x="266" y="476" width="120" height="28" rx="4" fill="#171a1d" stroke="#353b44"/>
+  <text x="326" y="494" text-anchor="middle" fill="#eef0f3" font-family="system-ui, sans-serif" font-size="12">Copy Message</text>
+
+  <!-- Right: Printable Thermal QR Receipt -->
+  <rect x="766" y="112" width="370" height="424" rx="6" fill="#171a1d" stroke="#353b44" stroke-width="1.2"/>
+  <text x="788" y="142" fill="#7d8590" font-family="ui-monospace, monospace" font-size="11">PRINTABLE RECEIPT // @MEDIA PRINT</text>
+  <text x="788" y="162" fill="#eef0f3" font-family="system-ui, sans-serif" font-size="17" font-weight="700">Customer QR Counter Label</text>
+
+  <!-- High-contrast light thermal QR plate -->
+  <rect x="816" y="184" width="270" height="260" rx="6" fill="#eef0f3"/>
+  <text x="951" y="212" text-anchor="middle" fill="#111315" font-family="system-ui, sans-serif" font-size="14" font-weight="700">REPAIR BENCH</text>
+  <text x="951" y="230" text-anchor="middle" fill="#4b5563" font-family="system-ui, sans-serif" font-size="11">MacBook Pro M2 14"</text>
+
+  <!-- Stylized crisp QR matrix -->
+  <g transform="translate(881, 244)" fill="#111315">
+    <!-- Finder TL -->
+    <rect x="0" y="0" width="36" height="36"/>
+    <rect x="6" y="6" width="24" height="24" fill="#eef0f3"/>
+    <rect x="12" y="12" width="12" height="12"/>
+    <!-- Finder TR -->
+    <rect x="104" y="0" width="36" height="36"/>
+    <rect x="110" y="6" width="24" height="24" fill="#eef0f3"/>
+    <rect x="116" y="12" width="12" height="12"/>
+    <!-- Finder BL -->
+    <rect x="0" y="104" width="36" height="36"/>
+    <rect x="6" y="110" width="24" height="24" fill="#eef0f3"/>
+    <rect x="12" y="116" width="12" height="12"/>
+    <!-- Data modules -->
+    <rect x="46" y="6" width="10" height="10"/><rect x="64" y="6" width="10" height="10"/><rect x="84" y="6" width="10" height="10"/>
+    <rect x="46" y="24" width="20" height="10"/><rect x="76" y="24" width="18" height="10"/>
+    <rect x="6" y="48" width="10" height="18"/><rect x="24" y="48" width="20" height="10"/><rect x="54" y="48" width="18" height="18"/>
+    <rect x="82" y="48" width="10" height="28"/><rect x="102" y="48" width="28" height="10"/>
+    <rect x="14" y="76" width="22" height="10"/><rect x="46" y="76" width="10" height="20"/><rect x="66" y="76" width="10" height="10"/>
+    <rect x="104" y="70" width="14" height="16"/><rect x="126" y="68" width="14" height="22"/>
+    <rect x="46" y="106" width="20" height="10"/><rect x="74" y="100" width="18" height="18"/><rect x="104" y="100" width="12" height="12"/>
+    <rect x="124" y="104" width="16" height="16"/><rect x="48" y="126" width="14" height="14"/><rect x="72" y="126" width="26" height="14"/>
+    <rect x="110" y="126" width="20" height="14"/>
+  </g>
+
+  <text x="951" y="418" text-anchor="middle" fill="#111315" font-family="ui-monospace, monospace" font-size="16" font-weight="700" letter-spacing="1.5">RP-1001</text>
+  <text x="951" y="434" text-anchor="middle" fill="#4b5563" font-family="system-ui, sans-serif" font-size="10">Scan to track repair status live</text>
+
+  <!-- Print button -->
+  <rect x="816" y="464" width="270" height="44" rx="5" fill="#d99b38"/>
+  <text x="951" y="491" text-anchor="middle" fill="#111315" font-family="system-ui, sans-serif" font-size="14" font-weight="700">Print Customer Receipt (QR)</text>
+
+  <text x="64" y="576" fill="#7d8590" font-family="ui-monospace, monospace" font-size="12">SLIDE 03 / 04 · AI SUMMARY &amp; PRINTABLE QR</text>
+  <text x="1136" y="576" text-anchor="end" fill="#7d8590" font-family="ui-monospace, monospace" font-size="12">ZERO CLIENT API KEYS · OWNERSHIP VERIFIED</text>
+</svg>

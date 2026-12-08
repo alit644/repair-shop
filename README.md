@@ -1,6 +1,18 @@
 # Repair Bench — Electronics Repair Workshop Management System
 
+![Repair Bench Overview](./docs/images/01-hero-overview.svg)
+
 A practical full-stack web application for electronics repair shops built with **Next.js 16 (App Router + Cache Components)**, **Drizzle ORM**, **Neon PostgreSQL**, and **Google Gemini (Vercel AI SDK)**.
+
+---
+
+## Visual Showcase
+
+| 01 · Overview & 5-Stage Pipeline | 02 · Bench Dashboard (`/dashboard`) |
+| :---: | :---: |
+| [![Overview](./docs/images/01-hero-overview.svg)](./docs/images/01-hero-overview.svg) | [![Dashboard](./docs/images/02-dashboard-queue.svg)](./docs/images/02-dashboard-queue.svg) |
+| **03 · Gemini AI Summary & Printable QR** | **04 · Public Live Tracker (`/track/[code]`)** |
+| [![AI & QR](./docs/images/03-qr-and-ai.svg)](./docs/images/03-qr-and-ai.svg) | [![Public Tracker](./docs/images/04-public-tracker.svg)](./docs/images/04-public-tracker.svg) |
 
 ---
 
