@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { CustomerNoteGenerator } from "@/features/repairs/components/customer-note-generator";
 import { RepairLogsList } from "@/features/repairs/components/repair-logs-list";
 import { RepairStatusSelect } from "@/features/repairs/components/repair-status-select";
 import { getRepairById } from "@/features/repairs/queries";
@@ -139,28 +140,15 @@ async function RepairDetailContent({
         </div>
       </header>
 
-      {/* منطقة العمل: سجل الحركات + أدوات التحكم والتتبع */}
+      {/* منطقة العمل: مساعد الذكاء الاصطناعي + سجل الحركات + أدوات التحكم والتتبع */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
         <div className="min-w-0 space-y-6">
-          {repair.customerNote && (
-            <section
-              aria-labelledby="saved-customer-note"
-              className="rounded-md border border-line-strong bg-surface-raised p-5"
-            >
-              <p className="font-mono text-xs tracking-wider text-accent uppercase">
-                CUSTOMER NOTE // VISIBLE ON TRACKER
-              </p>
-              <h2
-                id="saved-customer-note"
-                className="mt-1 text-base font-bold text-ink"
-              >
-                الملخّص الظاهر للزبون
-              </h2>
-              <p className="mt-2 max-w-prose text-base leading-relaxed text-ink-secondary">
-                {repair.customerNote}
-              </p>
-            </section>
-          )}
+          <CustomerNoteGenerator
+            repairId={repair.id}
+            trackingCode={repair.trackingCode}
+            customerPhone={repair.customerPhone}
+            initialCustomerNote={repair.customerNote}
+          />
 
           <RepairLogsList logs={repair.logs} />
         </div>

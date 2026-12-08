@@ -1,9 +1,11 @@
 "use server";
 
 import { db } from "@/db";
+import { generateCustomerSummary } from "@/lib/ai";
 import { requireCurrentUser } from "../auth/dal";
 import {
   isRepairStatus,
+  REPAIR_STATUS_META,
   type CreateRepairActionState,
   type RepairStatus,
   type UpdateRepairStatusResult,
@@ -178,4 +180,117 @@ export async function updateRepairStatusAction(
   });
 
   return {};
+}
+
+export type GenerateCustomerNoteState = {
+  error?: string;
+  customerNote?: string;
+  whatsappMessage?: string;
+  technicalNote?: string;
+};
+
+export async function generateCustomerNoteAction(
+  _prevState: GenerateCustomerNoteState,
+  formData: FormData,
+): Promise<GenerateCustomerNoteState> {
+  const user = await requireCurrentUser();
+
+  const repairId = Number(formData.get("repairId"));
+  const technicalNote = String(formData.get("technicalNote") ?? "").trim();
+
+  if (!Number.isInteger(repairId) || repairId <= 0) {
+    return { error: "معرّف التذكرة غير صالح.", technicalNote };
+  }
+
+  if (!technicalNote) {
+    return {
+      error: "اكتب ملاحظتك التقنية أولاً حتى يتمكّن المساعد من تلخيصها للزبون.",
+      technicalNote,
+    };
+  }
+
+  if (technicalNote.length > 1000) {
+    return {
+      error: "الملاحظة التقنية طويلة جداً (الحد الأقصى 1000 حرف).",
+      technicalNote,
+    };
+  }
+
+  if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
+    return {
+      error:
+        "مفتاح GOOGLE_GENERATIVE_AI_API_KEY غير مضبوط في .env.local على السيرفر.",
+      technicalNote,
+    };
+  }
+
+  const [existing] = await db
+    .select({
+      id: repairs.id,
+      trackingCode: repairs.trackingCode,
+      customerName: repairs.customerName,
+      deviceModel: repairs.deviceModel,
+      status: repairs.status,
+      estimatedCost: repairs.estimatedCost,
+      technicianId: repairs.technicianId,
+    })
+    .from(repairs)
+    .where(eq(repairs.id, repairId))
+    .limit(1);
+
+  if (!existing) {
+    return { error: "التذكرة غير موجودة.", technicalNote };
+  }
+
+  if (user.role !== "admin" && existing.technicianId !== user.id) {
+    return {
+      error: "لا تملك صلاحية تحديث ملاحظة هذا الجهاز.",
+      technicalNote,
+    };
+  }
+
+  let summary: { customerNote: string; whatsappMessage: string };
+  try {
+    summary = await generateCustomerSummary({
+      customerName: existing.customerName,
+      deviceModel: existing.deviceModel,
+      trackingCode: existing.trackingCode,
+      statusLabel: REPAIR_STATUS_META[existing.status].label,
+      estimatedCost: existing.estimatedCost,
+      technicalNote,
+    });
+  } catch {
+    return {
+      error:
+        "تعذّر الاتصال بخدمة Gemini حالياً. تحقق من المفتاح أو رصيد الـ API وحاول مجدداً.",
+      technicalNote,
+    };
+  }
+
+  await db
+    .update(repairs)
+    .set({
+      customerNote: summary.customerNote,
+      updatedAt: new Date(),
+    })
+    .where(eq(repairs.id, existing.id));
+
+  updateTag("repairs");
+  updateTag(`repair:${existing.trackingCode}`);
+
+  after(async () => {
+    await db.insert(repairLogs).values({
+      repairId: existing.id,
+      actorId: user.id,
+      fromStatus: existing.status,
+      toStatus: existing.status,
+      note: "تم توليد وحفظ ملخّص للزبون عبر مساعد الذكاء الاصطناعي.",
+    });
+  });
+
+  return {
+    customerNote: summary.customerNote,
+    whatsappMessage: summary.whatsappMessage,
+    technicalNote,
+  };
 }
