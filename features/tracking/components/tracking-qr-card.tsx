@@ -2,28 +2,41 @@
 
 import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
+
+const emptySubscribe = () => () => {};
 
 type TrackingQrCardProps = {
   trackingCode: string;
   deviceModel?: string;
   customerName?: string;
+  customerPhone?: string;
 };
 
 export function TrackingQrCard({
   trackingCode,
   deviceModel,
   customerName,
+  customerPhone,
 }: TrackingQrCardProps) {
   const trackingPath = `/track/${trackingCode}`;
-  const [origin, setOrigin] = useState("");
+  const origin = useSyncExternalStore(
+    emptySubscribe,
+    () => window.location.origin,
+    () => "",
+  );
   const [copied, setCopied] = useState(false);
 
-  useEffect(() => {
-    setOrigin(window.location.origin);
-  }, []);
-
   const fullUrl = origin ? `${origin}${trackingPath}` : trackingPath;
+
+  const greeting = customerName ? `مرحباً ${customerName}،` : "مرحباً،";
+  const deviceLabel = deviceModel ? ` (${deviceModel})` : "";
+  const receiptMessage = `${greeting}\nتم استلام جهازك${deviceLabel} في ورشة الصيانة برقم تذكرة ${trackingCode}.\n\nيمكنك متابعة حالة الصيانة مباشرة عبر الرابط:\n${fullUrl}`;
+
+  const whatsappHref = customerPhone
+    ? buildWhatsAppUrl(customerPhone, receiptMessage)
+    : null;
 
   async function handleCopy() {
     try {
@@ -108,6 +121,17 @@ export function TrackingQrCard({
       </div>
 
       <div className="grid grid-cols-1 gap-2 print:hidden">
+        {whatsappHref && (
+          <a
+            href={whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-md border border-stage-ready-line bg-stage-ready-bg px-4 py-2 text-sm font-semibold text-stage-ready transition duration-150 hover:border-stage-ready active:translate-y-px"
+          >
+            إرسال الوصل عبر واتساب
+          </a>
+        )}
+
         <button
           type="button"
           onClick={handlePrint}

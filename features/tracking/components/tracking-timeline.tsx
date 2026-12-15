@@ -2,18 +2,12 @@ import {
   REPAIR_STATUS_META,
   REPAIR_STATUSES,
 } from "@/features/repairs/types";
+import { formatCurrency, formatDateTime } from "@/lib/format";
 import { PUBLIC_STAGE_DESCRIPTIONS, type PublicRepair } from "../types";
 
 type TrackingTimelineProps = {
   repair: PublicRepair;
 };
-
-function formatArabicDate(date: Date): string {
-  return new Intl.DateTimeFormat("ar-SA", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(date);
-}
 
 export function TrackingTimeline({ repair }: TrackingTimelineProps) {
   const currentMeta = REPAIR_STATUS_META[repair.status];
@@ -90,14 +84,14 @@ export function TrackingTimeline({ repair }: TrackingTimelineProps) {
             <div className="space-y-1">
               <dt className="text-ink-muted">تاريخ الاستلام</dt>
               <dd className="font-medium text-ink">
-                {formatArabicDate(repair.createdAt)}
+                {formatDateTime(repair.createdAt)}
               </dd>
             </div>
 
             <div className="space-y-1">
               <dt className="text-ink-muted">آخر تحديث</dt>
               <dd className="font-medium text-ink">
-                {formatArabicDate(repair.updatedAt)}
+                {formatDateTime(repair.updatedAt)}
               </dd>
             </div>
 
@@ -105,7 +99,7 @@ export function TrackingTimeline({ repair }: TrackingTimelineProps) {
               <dt className="text-ink-muted">التكلفة التقديرية</dt>
               <dd className="font-mono font-semibold tabular-nums text-ink">
                 {repair.estimatedCost !== null
-                  ? `${repair.estimatedCost.toLocaleString("en-US")} ر.س`
+                  ? formatCurrency(repair.estimatedCost)
                   : "تُحدَّد بعد الفحص"}
               </dd>
             </div>

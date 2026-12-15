@@ -1,6 +1,7 @@
 import { google } from "@ai-sdk/google";
 import { generateText, Output } from "ai";
 import { z } from "zod";
+import { formatCurrency } from "./format";
 
 export const customerSummarySchema = z.object({
   customerNote: z
@@ -40,7 +41,7 @@ export async function generateCustomerSummary(
 
   const costLine =
     input.estimatedCost !== null
-      ? `${input.estimatedCost} ر.س`
+      ? formatCurrency(input.estimatedCost)
       : "لم تُحدَّد بعد";
 
   const { output } = await generateText({

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
+import { formatCurrency } from "@/lib/format";
 import { updateRepairStatusAction } from "../actions";
 import {
   REPAIR_STATUS_META,
@@ -241,7 +242,7 @@ export function RepairsList({ repairs, activeStatus }: RepairsListProps) {
                     <div className="flex items-center gap-1.5">
                       <dt className="text-ink-muted">التقدير:</dt>
                       <dd className="font-mono font-medium tabular-nums text-ink">
-                        {repair.estimatedCost.toLocaleString("en-US")} ر.س
+                        {formatCurrency(repair.estimatedCost)}
                       </dd>
                     </div>
                   )}

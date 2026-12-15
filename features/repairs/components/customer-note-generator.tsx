@@ -1,8 +1,11 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState, useSyncExternalStore } from "react";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { generateCustomerNoteAction } from "../actions";
+
+const emptySubscribe = () => () => {};
 
 type CustomerNoteGeneratorProps = {
   repairId: number;
@@ -11,15 +14,6 @@ type CustomerNoteGeneratorProps = {
   initialCustomerNote: string | null;
 };
 
-function sanitizePhoneForWhatsApp(phone: string): string {
-  const digits = phone.replace(/\D/g, "");
-  // تحويل الرقم المحلي السعودي (مثل 055...) إلى الصيغة الدولية 96655...
-  if (digits.startsWith("05") && digits.length === 10) {
-    return `966${digits.slice(1)}`;
-  }
-  return digits;
-}
-
 export function CustomerNoteGenerator({
   repairId,
   trackingCode,
@@ -27,12 +21,12 @@ export function CustomerNoteGenerator({
   initialCustomerNote,
 }: CustomerNoteGeneratorProps) {
   const [state, formAction] = useActionState(generateCustomerNoteAction, {});
-  const [origin, setOrigin] = useState("");
+  const origin = useSyncExternalStore(
+    emptySubscribe,
+    () => window.location.origin,
+    () => "",
+  );
   const [copiedWhatsapp, setCopiedWhatsapp] = useState(false);
-
-  useEffect(() => {
-    setOrigin(window.location.origin);
-  }, []);
 
   const activeCustomerNote = state.customerNote ?? initialCustomerNote;
   const trackingUrl = origin
@@ -44,7 +38,7 @@ export function CustomerNoteGenerator({
     : null;
 
   const whatsappHref = fullWhatsappText
-    ? `https://wa.me/${sanitizePhoneForWhatsApp(customerPhone)}?text=${encodeURIComponent(fullWhatsappText)}`
+    ? buildWhatsAppUrl(customerPhone, fullWhatsappText)
     : null;
 
   async function handleCopyWhatsapp() {
@@ -115,7 +109,7 @@ export function CustomerNoteGenerator({
             required
             maxLength={1000}
             defaultValue={state.technicalNote ?? ""}
-            placeholder="مثال: IC الشحن تالف ومنفذ USB-C محروق، طلبنا القطعة وتصل غداً، التكلفة 350 ريال"
+            placeholder="مثال: IC الشحن تالف ومنفذ USB-C محروق، طلبنا القطعة وتصل غداً، التكلفة 150,000 ل.س"
             className="w-full rounded-md border border-line-strong bg-ground px-3.5 py-2.5 text-base leading-relaxed text-ink placeholder:text-ink-muted transition duration-150 hover:border-ink-muted focus:border-accent focus:outline-none"
           />
           <p className="text-xs text-ink-muted">

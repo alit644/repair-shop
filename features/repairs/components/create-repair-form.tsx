@@ -86,7 +86,7 @@ export function CreateRepairForm({
             dir="ltr"
             required
             defaultValue={state.fields?.customerPhone}
-            placeholder="0551234567"
+            placeholder="0944123456"
             className={`${inputBaseClass} text-left font-mono`}
           />
         </div>
@@ -104,7 +104,7 @@ export function CreateRepairForm({
             type="text"
             required
             defaultValue={state.fields?.deviceModel}
-            placeholder="مثال: MacBook Pro M2 14"
+            placeholder="مثال: iPhone 13 Pro أو Samsung A54"
             className={inputBaseClass}
           />
         </div>
@@ -133,7 +133,7 @@ export function CreateRepairForm({
               htmlFor="estimatedCost"
               className="block text-sm font-medium text-ink-secondary"
             >
-              التكلفة التقديرية (اختياري)
+              التكلفة التقديرية بالليرة (اختياري)
             </label>
             <input
               id="estimatedCost"
@@ -143,7 +143,7 @@ export function CreateRepairForm({
               step={1}
               dir="ltr"
               defaultValue={state.fields?.estimatedCost}
-              placeholder="350"
+              placeholder="150000"
               className={`${inputBaseClass} text-left font-mono`}
             />
           </div>

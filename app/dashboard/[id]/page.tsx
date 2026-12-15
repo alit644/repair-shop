@@ -8,17 +8,11 @@ import { RepairStatusSelect } from "@/features/repairs/components/repair-status-
 import { getRepairById } from "@/features/repairs/queries";
 import { REPAIR_STATUS_META } from "@/features/repairs/types";
 import { TrackingQrCard } from "@/features/tracking/components/tracking-qr-card";
+import { formatCurrency, formatDateTime } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "تفاصيل التذكرة | لوحة الورشة",
 };
-
-function formatDate(date: Date): string {
-  return new Intl.DateTimeFormat("ar-SA", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(date);
-}
 
 export default function RepairDetailPage({
   params,
@@ -127,15 +121,15 @@ async function RepairDetailContent({
               <dt className="text-ink-muted">التكلفة التقديرية</dt>
               <dd className="font-mono font-semibold tabular-nums text-ink">
                 {repair.estimatedCost !== null
-                  ? `${repair.estimatedCost.toLocaleString("en-US")} ر.س`
+                  ? formatCurrency(repair.estimatedCost)
                   : "غير محددة"}
               </dd>
             </div>
           </dl>
 
           <div className="flex flex-wrap gap-x-6 gap-y-1 border-t border-line pt-3 text-xs text-ink-muted">
-            <span>تاريخ الاستلام: {formatDate(repair.createdAt)}</span>
-            <span>آخر تحديث: {formatDate(repair.updatedAt)}</span>
+            <span>تاريخ الاستلام: {formatDateTime(repair.createdAt)}</span>
+            <span>آخر تحديث: {formatDateTime(repair.updatedAt)}</span>
           </div>
         </div>
       </header>
@@ -159,6 +153,7 @@ async function RepairDetailContent({
             trackingCode={repair.trackingCode}
             deviceModel={repair.deviceModel}
             customerName={repair.customerName}
+            customerPhone={repair.customerPhone}
           />
         </aside>
       </div>

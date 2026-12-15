@@ -1,15 +1,9 @@
+import { formatDateTime } from "@/lib/format";
 import { REPAIR_STATUS_META, type RepairLogItem } from "../types";
 
 type RepairLogsListProps = {
   logs: RepairLogItem[];
 };
-
-function formatLogTime(date: Date): string {
-  return new Intl.DateTimeFormat("ar-SA", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(date);
-}
 
 export function RepairLogsList({ logs }: RepairLogsListProps) {
   return (
@@ -90,7 +84,7 @@ export function RepairLogsList({ logs }: RepairLogsListProps) {
                       dateTime={log.createdAt.toISOString()}
                       className="font-mono text-xs text-ink-muted"
                     >
-                      {formatLogTime(log.createdAt)}
+                      {formatDateTime(log.createdAt)}
                     </time>
                   </div>
 
