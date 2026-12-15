@@ -87,13 +87,11 @@
 
 ## 4. من أين تبدأ الجلسة القادمة؟ (الخطوة التالية مباشرة)
 
-### 🎯 الإصدار `v1.1` — المرحلة 7: تحصين الأمان والاستقرار وقاعدة البيانات (`fix/v1.1-security-hardening`)
+### 🎯 الإصدار `v1.1` — المرحلة 9: البحث والترقيم في لوحة الورشة (`feat/v1.1-dashboard-search`)
 > **تذكير مهم بأسلوب الشغل:** اكتب **ملفاً واحداً فقط في كل مرة** واشرحه بالتفصيل ثم انتظر موافقة المستخدم قبل الانتقال للملف التالي!
-راجع تفاصيل المراحل 7–10 في `PLAN.md`:
-1. إزالة الـ fallback secret في `features/auth/session.ts` وإلزام وجود `AUTH_SECRET` قوي في الإنتاج.
-2. ترقية `generateTrackingCode()` في `features/repairs/actions.ts` (6 خانات أبجدية-رقمية + آلية Retry عند التصادم).
-3. إضافة فهارس (`index`) في `db/schema.ts` على `repairs.technicianId` و `repairs.status` و `repairLogs.repairId` + `npx drizzle-kit push`.
-4. إضافة Rate Limiting بسيط على `loginUser` و `generateCustomerNoteAction` + ضبط الموديل الافتراضي في `lib/ai.ts` إلى `gemini-2.5-flash`.
+*(تم إنجاز المرحلتين 7 و 8 من `v1.1`)* — راجع تفاصيل المراحل 9–10 في `PLAN.md`:
+1. تحديث `features/repairs/queries.ts` لدعم البحث (`q`) والترقيم (`page`, `pageSize`) على مستوى SQL في Neon.
+2. إضافة شريط بحث وأزرار ترقيم في `features/repairs/components/` وربطها بـ `searchParams` في `app/dashboard/page.tsx`.
 
 ---
 

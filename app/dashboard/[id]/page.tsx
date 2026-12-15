@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { requireCurrentUser } from "@/features/auth/dal";
 import { CustomerNoteGenerator } from "@/features/repairs/components/customer-note-generator";
+import { EditRepairForm } from "@/features/repairs/components/edit-repair-form";
 import { RepairLogsList } from "@/features/repairs/components/repair-logs-list";
 import { RepairStatusSelect } from "@/features/repairs/components/repair-status-select";
-import { getRepairById } from "@/features/repairs/queries";
+import { getRepairById, getTechnicians } from "@/features/repairs/queries";
 import { REPAIR_STATUS_META } from "@/features/repairs/types";
 import { TrackingQrCard } from "@/features/tracking/components/tracking-qr-card";
 import { formatCurrency, formatDateTime } from "@/lib/format";
@@ -50,10 +52,15 @@ async function RepairDetailContent({
     notFound();
   }
 
-  const repair = await getRepairById(repairId);
+  const [user, repair] = await Promise.all([
+    requireCurrentUser(),
+    getRepairById(repairId),
+  ]);
   if (!repair) {
     notFound();
   }
+
+  const technicians = user.role === "admin" ? await getTechnicians() : [];
 
   const meta = REPAIR_STATUS_META[repair.status];
 
@@ -133,6 +140,21 @@ async function RepairDetailContent({
           </div>
         </div>
       </header>
+
+      {/* نموذج تعديل بيانات التذكرة (قابل للفتح والإغلاق) */}
+      <EditRepairForm
+        repair={{
+          id: repair.id,
+          customerName: repair.customerName,
+          customerPhone: repair.customerPhone,
+          deviceModel: repair.deviceModel,
+          issueDescription: repair.issueDescription,
+          estimatedCost: repair.estimatedCost,
+          technicianId: repair.technicianId,
+        }}
+        userRole={user.role}
+        technicians={technicians}
+      />
 
       {/* منطقة العمل: مساعد الذكاء الاصطناعي + سجل الحركات + أدوات التحكم والتتبع */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
