@@ -10,11 +10,23 @@ export type SessionPayload = {
   exp: number;
 };
 
+const MIN_SECRET_LENGTH = 32;
+const DEV_FALLBACK_SECRET =
+  "dev-only-fallback-secret-replace-in-production-32b";
+
 function getSecretKey(): Uint8Array {
-  const secret =
-    process.env.AUTH_SECRET ||
-    "dev-only-fallback-secret-replace-in-production-32b";
-  return new TextEncoder().encode(secret);
+  const secret = process.env.AUTH_SECRET?.trim();
+
+  if (process.env.NODE_ENV === "production") {
+    if (!secret || secret.length < MIN_SECRET_LENGTH) {
+      throw new Error(
+        `AUTH_SECRET must be set and at least ${MIN_SECRET_LENGTH} characters long in production.`,
+      );
+    }
+    return new TextEncoder().encode(secret);
+  }
+
+  return new TextEncoder().encode(secret || DEV_FALLBACK_SECRET);
 }
 // اعداد jwt
 export async function signSessionToken(userId: number): Promise<string> {

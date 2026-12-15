@@ -31,8 +31,8 @@
 - **DB & Auth:** Neon PostgreSQL (`@neondatabase/serverless`) + `drizzle-orm` + `jose` (`6.3.0`) + `bcryptjs` (`3.0.3`)
 - **Env:** `.env.local` يحتوي على `DATABASE_URL` و `AUTH_SECRET` (لا تعرض محتواه أبداً).
 - **حالة Git:**
-  - تم دمج PR #1 (`feat/auth-dal`) و PR #2 (`feat/repairs-dashboard`) و PR #3 (`feat/public-tracking`)، والمرحلة 5 جاهزة للدمج عبر PR #4 (`feat/ai-customer-summary`).
-  - **الخطوة التالية في Git:** دمج `feat/ai-customer-summary` في `main` ثم إنشاء فرع `chore/production-polish` لبداية المرحلة 6 الأخيرة.
+  - تم إنجاز ودمج **الإصدار `v1.0` بالكامل** (المراحل 0 إلى 6) على فرع `main` (`npx tsc --noEmit` و `pnpm lint` بدون أخطاء).
+  - **الخطوة التالية في Git:** إنشاء فرع `fix/v1.1-security-hardening` من `main` لبداية **الإصدار `v1.1` (جاهزية الإطلاق لورشة تصليح حقيقية)**.
   - نتبع **GitHub Flow + Conventional Commits** (فرع لكل مرحلة → PR على GitHub → Merge إلى `main`).
 - **ملاحظة تقنية:** عند التبديل بين فروع Git أثناء تشغيل `pnpm dev` قد يتلف كاش Turbopack؛ الحل إيقاف السيرفر وحذف `.next` ثم إعادة التشغيل.
 
@@ -75,21 +75,25 @@
   - `features/tracking/components/tracking-timeline.tsx` + `app/track/[code]/page.tsx` + `not-found.tsx`: صفحة الزبون العامة بدون تسجيل دخول + خط زمني للمراحل الخمس + 404.
   - `features/repairs/queries.ts`: إضافة `getRepairById(repairId)` المحمية بـ `requireCurrentUser()` + فحص الدور/الملكية (`404` عند عدم الصلاحية) + جلب `repair_logs`.
   - `features/repairs/components/repair-status-select.tsx` + `repair-logs-list.tsx` + `features/tracking/components/tracking-qr-card.tsx` (`qrcode.react` + زر طباعة وصل الزبون بـ `print:` + زر النسخ) + `app/dashboard/[id]/page.tsx` + `not-found.tsx`.
-- ✅ **المرحلة 5 — لمسة الذكاء الاصطناعي (`feat/ai-customer-summary`):**
-  - `lib/ai.ts`: إعداد Vercel AI SDK (`ai` + `@ai-sdk/google` بموديل `gemini-2.5-pro` + Zod Structured Output عبر `Output.object`).
+- ✅ **المرحلة 5 — لمسة الذكاء الاصطناعي (`feat/ai-customer-summary` — مدمجة):**
+  - `lib/ai.ts`: إعداد Vercel AI SDK (`ai` + `@ai-sdk/google` + Zod Structured Output عبر `Output.object`).
   - `features/repairs/actions.ts`: إضافة `generateCustomerNoteAction` محمية بـ `requireCurrentUser()` + فحص الدور/الملكية + `updateTag("repairs")` و `updateTag(\`repair:\${code}\`)` + تسجيل الحركة في `repair_logs` داخل `after()`.
   - `features/repairs/components/customer-note-generator.tsx` + ربطه في `app/dashboard/[id]/page.tsx` مع توليد مسودة واتساب وزر الإرسال والنسخ.
+- ✅ **المرحلة 6 — التحقق النهائي والبناء الإنتاجي (`chore/production-polish` — مدمجة، ختام `v1.0`):**
+  - إضافة صفحة الهبوط العامة `app/page.tsx` مع نموذج البحث الفوري `TrackingLookupForm`، وتنسيق العملة وتوقيت دمشق (`lib/format.ts`)، وتطبيع أرقام واتساب السورية (`lib/whatsapp.ts`).
+  - نجاح `npx next typegen` و `npx tsc --noEmit` و `pnpm lint` و `pnpm build`.
 
 ---
 
 ## 4. من أين تبدأ الجلسة القادمة؟ (الخطوة التالية مباشرة)
 
-### 🎯 المرحلة 6 (الأخيرة) — التحقق النهائي والبناء الإنتاجي (`chore/production-polish`)
+### 🎯 الإصدار `v1.1` — المرحلة 7: تحصين الأمان والاستقرار وقاعدة البيانات (`fix/v1.1-security-hardening`)
 > **تذكير مهم بأسلوب الشغل:** اكتب **ملفاً واحداً فقط في كل مرة** واشرحه بالتفصيل ثم انتظر موافقة المستخدم قبل الانتقال للملف التالي!
-راجع تفاصيلها في `PLAN.md`:
-1. تفعيل `reactCompiler: true` في `next.config.ts` (اختياري — بعد موافقة المستخدم).
-2. تشغيل `npx next typegen` و `npx tsc --noEmit`.
-3. تشغيل `pnpm build` وفحص تقرير المسارات (Static / Cached / Dynamic) ومعالجة أي تحذيرات.
+راجع تفاصيل المراحل 7–10 في `PLAN.md`:
+1. إزالة الـ fallback secret في `features/auth/session.ts` وإلزام وجود `AUTH_SECRET` قوي في الإنتاج.
+2. ترقية `generateTrackingCode()` في `features/repairs/actions.ts` (6 خانات أبجدية-رقمية + آلية Retry عند التصادم).
+3. إضافة فهارس (`index`) في `db/schema.ts` على `repairs.technicianId` و `repairs.status` و `repairLogs.repairId` + `npx drizzle-kit push`.
+4. إضافة Rate Limiting بسيط على `loginUser` و `generateCustomerNoteAction` + ضبط الموديل الافتراضي في `lib/ai.ts` إلى `gemini-2.5-flash`.
 
 ---
 

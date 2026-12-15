@@ -1,4 +1,5 @@
 import {
+  index,
   integer,
   pgTable,
   serial,
@@ -27,38 +28,49 @@ export const users = pgTable("users", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-export const repairs = pgTable("repairs", {
-  id: serial("id").primaryKey(),
-  trackingCode: text("tracking_code").notNull().unique(),
-  customerName: text("customer_name").notNull(),
-  customerPhone: text("customer_phone").notNull(),
-  deviceModel: text("device_model").notNull(),
-  issueDescription: text("issue_description").notNull(),
-  customerNote: text("customer_note"),
-  status: text("status", { enum: REPAIR_STATUSES })
-    .notNull()
-    .default("received"),
-  estimatedCost: integer("estimated_cost"),
-  technicianId: integer("technician_id").references(() => users.id, {
-    onDelete: "set null",
-  }),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
+export const repairs = pgTable(
+  "repairs",
+  {
+    id: serial("id").primaryKey(),
+    trackingCode: text("tracking_code").notNull().unique(),
+    customerName: text("customer_name").notNull(),
+    customerPhone: text("customer_phone").notNull(),
+    deviceModel: text("device_model").notNull(),
+    issueDescription: text("issue_description").notNull(),
+    customerNote: text("customer_note"),
+    status: text("status", { enum: REPAIR_STATUSES })
+      .notNull()
+      .default("received"),
+    estimatedCost: integer("estimated_cost"),
+    technicianId: integer("technician_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (table) => [
+    index("repairs_technician_id_idx").on(table.technicianId),
+    index("repairs_status_idx").on(table.status),
+  ],
+);
 
-export const repairLogs = pgTable("repair_logs", {
-  id: serial("id").primaryKey(),
-  repairId: integer("repair_id")
-    .notNull()
-    .references(() => repairs.id, { onDelete: "cascade" }),
-  actorId: integer("actor_id").references(() => users.id, {
-    onDelete: "set null",
-  }),
-  fromStatus: text("from_status", { enum: REPAIR_STATUSES }),
-  toStatus: text("to_status", { enum: REPAIR_STATUSES }).notNull(),
-  note: text("note"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+export const repairLogs = pgTable(
+  "repair_logs",
+  {
+    id: serial("id").primaryKey(),
+    repairId: integer("repair_id")
+      .notNull()
+      .references(() => repairs.id, { onDelete: "cascade" }),
+    actorId: integer("actor_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    fromStatus: text("from_status", { enum: REPAIR_STATUSES }),
+    toStatus: text("to_status", { enum: REPAIR_STATUSES }).notNull(),
+    note: text("note"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [index("repair_logs_repair_id_idx").on(table.repairId)],
+);
 
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;

@@ -100,9 +100,70 @@
 
 ---
 
-## المرحلة 6 — التحقق النهائي والبناء الإنتاجي (`chore/production-polish`)
+## المرحلة 6 — التحقق النهائي والبناء الإنتاجي (`chore/production-polish`) — ✅ `v1.0`
 - **الهدف:** التأكد أن التطبيق جاهز للإنتاج بالكامل.
 - **الخطوات:**
   - [ ] تفعيل `reactCompiler: true` في `next.config.ts` (اختياري).
   - [x] تشغيل `npx next typegen` و `npx tsc --noEmit`.
   - [x] تشغيل `pnpm build` وفحص تقرير المسارات (Static / Cached / Dynamic).
+
+---
+
+# الإصدار `v1.1` — جاهزية الإطلاق لورشة تصليح حقيقية (Workshop Launch Readiness)
+
+> هدف `v1.1`: إغلاق ثغرات الأمان والاستقرار، وإضافة الأدوات اليومية التي لا غنى عنها لتشغيل الورشة فعلياً مع زبائن حقيقيين، مع الالتزام الكامل بـ [ARCHITECTURE.md](./ARCHITECTURE.md).
+
+---
+
+## المرحلة 7 — تحصين الأمان والاستقرار وقاعدة البيانات (`fix/v1.1-security-hardening`)
+- **الهدف:** إزالة أي نقاط ضعف حرجة قبل النشر الفعلي على بيئة الإنتاج.
+- **الملفات والخطوات:**
+  - [x] `features/auth/session.ts` — إزالة `dev-only-fallback-secret` في الإنتاج، ورمي `Error` صريح إذا كان `AUTH_SECRET` مفقوداً أو أقصر من 32 حرفاً.
+  - [x] `features/repairs/actions.ts` — ترقية `generateTrackingCode()` إلى رمز أبجدي-رقمي من 6 خانات (مثل `RP-7K4M9X` بدون أحرف متشابهة كـ `0/O/1/I`) + آلية إعادة محاولة (Retry) عند خطأ `UNIQUE violation`.
+  - [x] `db/schema.ts` — إضافة فهارس (`index`) على `repairs.technicianId` و `repairs.status` و `repairLogs.repairId` + تشغيل `npx drizzle-kit push`.
+  - [x] `lib/rate-limit.ts` + `features/auth/actions.ts` + `features/repairs/actions.ts` — إضافة Rate Limiting بسيط على `loginUser` و `generateCustomerNoteAction`.
+  - [x] `lib/ai.ts` — ضبط الموديل الافتراضي إلى `gemini-2.5-flash` (أسرع وأقل تكلفة للتلخيص) مع بقاء `GEMINI_MODEL` قابلاً للتخصيص.
+- **شرط الإنجاز (Done):**
+  - [x] التطبيق يرفض التشغيل في الإنتاج بدون `AUTH_SECRET` قوي.
+  - [x] توليد `trackingCode` محمي ضد التصادم والتخمين، وفهارس DB مطبّقة على Neon.
+  - [ ] `npx tsc --noEmit` و `pnpm lint` بدون أخطاء + Merge إلى `main`.
+
+---
+
+## المرحلة 8 — تعديل التذكرة والملاحظة اليدوية (`feat/v1.1-repair-editing`)
+- **الهدف:** تمكين الطاقم من تحديث بيانات التذكرة بعد الفحص (التكلفة، إسناد التقني، تصحيح البيانات) وكتابة ملاحظة الزبون يدوياً بدون الاعتماد الحصري على AI.
+- **الملفات والخطوات:**
+  - [ ] `features/repairs/actions.ts`:
+    - `updateRepairDetailsAction`: تحديث `estimatedCost`، `technicianId` (للمدير فقط)، وبيانات الجهاز/الزبون عند التصحيح، مع فحص الجلسة والدور والملكية + `updateTag` + تسجيل التعديل في `repair_logs` عبر `after()`.
+    - `saveCustomerNoteAction`: حفظ `customerNote` يدوياً مباشرة (كبديل سريع عند تعذّر AI أو للتحديثات القصيرة).
+  - [ ] `features/repairs/components/` — إضافة نموذج تعديل التذكرة في صفحة التفاصيل + زر حفظ يدوي داخل `customer-note-generator.tsx`.
+  - [ ] `app/dashboard/[id]/page.tsx` — ربط نموذج التعديل وتمرير قائمة التقنيين للمدير.
+- **شرط الإنجاز (Done):**
+  - [ ] المدير يستطيع إسناد/نقل أي تذكرة لتقني آخر وتعديل التكلفة بعد الفحص.
+  - [ ] الفني يستطيع حفظ ملاحظة للزبون يدوياً أو عبر Gemini، وتظهر فوراً في `/track/[code]`.
+  - [ ] `code review` وفق [ARCHITECTURE.md](./ARCHITECTURE.md) + `tsc --noEmit` + `pnpm lint`.
+
+---
+
+## المرحلة 9 — البحث والترقيم في لوحة الورشة (`feat/v1.1-dashboard-search`)
+- **الهدف:** بقاء لوحة `/dashboard` سريعة وقابلة للاستخدام مع مئات وآلاف التذاكر.
+- **الملفات والخطوات:**
+  - [ ] `features/repairs/queries.ts` — دعم البحث (`q`: رمز التتبّع، اسم الزبون، رقم الجوال، موديل الجهاز) والترقيم (`page`, `pageSize`) على مستوى SQL في Neon بدلاً من تحميل كل الجدول في الذاكرة.
+  - [ ] `features/repairs/components/` — إضافة شريط بحث وأزرار تنقل بين الصفحات متكاملة مع `searchParams`.
+  - [ ] `app/dashboard/page.tsx` — قراءة `q` و `page` داخل `<Suspense>` وتمريرها للاستعلام.
+- **شرط الإنجاز (Done):**
+  - [ ] البحث برقم الجوال أو الاسم أو `RP-XXXX` يعيد النتائج الدقيقة حسب صلاحية المستخدم (`admin`/`tech`).
+  - [ ] الترقيم يعمل بسلاسة مع الفلترة بالحالة والبحث.
+
+---
+
+## المرحلة 10 — التشغيل الكامل، إدارة الطاقم، والاختبارات (`feat/v1.1-workshop-ops`)
+- **الهدف:** إتمام الأدوات الإدارية للورشة وتثبيت الجودة باختبارات آلية قبل الإطلاق الرسمي.
+- **الملفات والخطوات:**
+  - [ ] `db/schema.ts` + `features/repairs/types.ts` — إضافة حالة `cancelled` (ملغى / تعذّر الإصلاح) + دعم تخصيص اسم/هاتف/عنوان الورشة في وصل الطباعة عبر متغيرات البيئة.
+  - [ ] `features/users/` (أو ضمن `features/auth/`) + `app/dashboard/staff/page.tsx` — صفحة محمية للمدير فقط لإضافة تقني جديد أو تغيير كلمة المرور (بدون الحاجة لتعديل DB يدوياً).
+  - [ ] اختبارات آلية (`unit` / `integration`) لصلاحيات `admin`/`tech`، تطبيع أرقام واتساب، والتحقق من الـ Actions الحرجة.
+  - [ ] مراجعة نهائية لحسابات الإنتاج (حذف/تغيير حسابات `seed` التجريبية) + `npx next typegen` + `npx tsc --noEmit` + `pnpm lint` + `pnpm build`.
+- **شرط الإنجاز (Done):**
+  - [ ] جميع الاختبارات و `tsc` و `lint` و `build` تمرّ بنجاح.
+  - [ ] الورشة قادرة على العمل يومياً بالكامل دون أي تدخّل يدوي في قاعدة البيانات.
