@@ -2,6 +2,7 @@
 
 import { db } from "@/db";
 import { generateCustomerSummary } from "@/lib/ai";
+import { formatCurrency } from "@/lib/format";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { requireCurrentUser } from "../auth/dal";
 import {
@@ -350,5 +351,270 @@ export async function generateCustomerNoteAction(
     customerNote: summary.customerNote,
     whatsappMessage: summary.whatsappMessage,
     technicalNote,
+  };
+}
+
+export type SaveCustomerNoteState = {
+  error?: string;
+  success?: string;
+  customerNote?: string;
+};
+
+const MAX_CUSTOMER_NOTE_LENGTH = 600;
+
+export async function saveCustomerNoteAction(
+  _prevState: SaveCustomerNoteState,
+  formData: FormData,
+): Promise<SaveCustomerNoteState> {
+  const user = await requireCurrentUser();
+
+  const repairId = Number(formData.get("repairId"));
+  const rawNote = String(formData.get("customerNote") ?? "").trim();
+
+  if (!Number.isInteger(repairId) || repairId <= 0) {
+    return { error: "معرّف التذكرة غير صالح.", customerNote: rawNote };
+  }
+
+  if (rawNote.length > MAX_CUSTOMER_NOTE_LENGTH) {
+    return {
+      error: `ملاحظة الزبون طويلة جداً (الحد الأقصى ${MAX_CUSTOMER_NOTE_LENGTH} حرف).`,
+      customerNote: rawNote,
+    };
+  }
+
+  const [existing] = await db
+    .select({
+      id: repairs.id,
+      trackingCode: repairs.trackingCode,
+      status: repairs.status,
+      technicianId: repairs.technicianId,
+      customerNote: repairs.customerNote,
+    })
+    .from(repairs)
+    .where(eq(repairs.id, repairId))
+    .limit(1);
+
+  if (!existing) {
+    return { error: "التذكرة غير موجودة.", customerNote: rawNote };
+  }
+
+  if (user.role !== "admin" && existing.technicianId !== user.id) {
+    return {
+      error: "لا تملك صلاحية تعديل ملاحظة هذا الجهاز.",
+      customerNote: rawNote,
+    };
+  }
+
+  const nextNote = rawNote === "" ? null : rawNote;
+
+  if (existing.customerNote === nextNote) {
+    return {
+      customerNote: rawNote,
+      success: "الملاحظة محفوظة مسبقاً بدون تغييرات.",
+    };
+  }
+
+  await db
+    .update(repairs)
+    .set({
+      customerNote: nextNote,
+      updatedAt: new Date(),
+    })
+    .where(eq(repairs.id, existing.id));
+
+  updateTag("repairs");
+  updateTag(`repair:${existing.trackingCode}`);
+
+  after(async () => {
+    await db.insert(repairLogs).values({
+      repairId: existing.id,
+      actorId: user.id,
+      fromStatus: existing.status,
+      toStatus: existing.status,
+      note: nextNote
+        ? "تم حفظ ملاحظة يدوية للزبون."
+        : "تم مسح ملاحظة الزبون.",
+    });
+  });
+
+  return {
+    customerNote: rawNote,
+    success: nextNote
+      ? "تم حفظ ملاحظة الزبون وتحديث صفحة التتبّع."
+      : "تم مسح ملاحظة الزبون من صفحة التتبّع.",
+  };
+}
+
+export type UpdateRepairDetailsState = {
+  error?: string;
+  success?: string;
+  fields?: {
+    customerName?: string;
+    customerPhone?: string;
+    deviceModel?: string;
+    issueDescription?: string;
+    estimatedCost?: string;
+    technicianId?: string;
+  };
+};
+
+export async function updateRepairDetailsAction(
+  _prevState: UpdateRepairDetailsState,
+  formData: FormData,
+): Promise<UpdateRepairDetailsState> {
+  const user = await requireCurrentUser();
+
+  const repairId = Number(formData.get("repairId"));
+  const customerName = String(formData.get("customerName") ?? "").trim();
+  const customerPhone = String(formData.get("customerPhone") ?? "").trim();
+  const deviceModel = String(formData.get("deviceModel") ?? "").trim();
+  const issueDescription = String(formData.get("issueDescription") ?? "").trim();
+  const estimatedCostRaw = String(formData.get("estimatedCost") ?? "").trim();
+  const technicianIdRaw = String(formData.get("technicianId") ?? "").trim();
+
+  const fields = {
+    customerName,
+    customerPhone,
+    deviceModel,
+    issueDescription,
+    estimatedCost: estimatedCostRaw,
+    technicianId: technicianIdRaw,
+  };
+
+  if (!Number.isInteger(repairId) || repairId <= 0) {
+    return { error: "معرّف التذكرة غير صالح.", fields };
+  }
+
+  if (!customerName || !customerPhone || !deviceModel || !issueDescription) {
+    return {
+      error: "يرجى تعبئة اسم الزبون، رقم الجوال، موديل الجهاز، ووصف العطل.",
+      fields,
+    };
+  }
+
+  let estimatedCost: number | null = null;
+  if (estimatedCostRaw !== "") {
+    const parsedCost = Number(estimatedCostRaw);
+    if (!Number.isInteger(parsedCost) || parsedCost < 0) {
+      return {
+        error: "التكلفة التقديرية يجب أن تكون رقماً صحيحاً موجباً.",
+        fields,
+      };
+    }
+    estimatedCost = parsedCost;
+  }
+
+  const [existing] = await db
+    .select({
+      id: repairs.id,
+      trackingCode: repairs.trackingCode,
+      customerName: repairs.customerName,
+      customerPhone: repairs.customerPhone,
+      deviceModel: repairs.deviceModel,
+      issueDescription: repairs.issueDescription,
+      estimatedCost: repairs.estimatedCost,
+      status: repairs.status,
+      technicianId: repairs.technicianId,
+    })
+    .from(repairs)
+    .where(eq(repairs.id, repairId))
+    .limit(1);
+
+  if (!existing) {
+    return { error: "التذكرة غير موجودة.", fields };
+  }
+
+  if (user.role !== "admin" && existing.technicianId !== user.id) {
+    return { error: "لا تملك صلاحية تعديل بيانات هذا الجهاز.", fields };
+  }
+
+  // لا يُسمح بتغيير التقني المسؤول إلا للمدير فقط (Zero-Trust)
+  let nextTechnicianId: number | null = existing.technicianId;
+  let nextTechnicianName: string | null = null;
+
+  if (user.role === "admin") {
+    if (technicianIdRaw === "") {
+      nextTechnicianId = null;
+    } else {
+      const parsedTechId = Number(technicianIdRaw);
+      if (!Number.isInteger(parsedTechId) || parsedTechId <= 0) {
+        return { error: "التقني المختار غير صالح.", fields };
+      }
+
+      const [tech] = await db
+        .select({ id: users.id, name: users.name })
+        .from(users)
+        .where(and(eq(users.id, parsedTechId), eq(users.role, "tech")))
+        .limit(1);
+
+      if (!tech) {
+        return { error: "التقني المختار غير موجود.", fields };
+      }
+
+      nextTechnicianId = tech.id;
+      nextTechnicianName = tech.name;
+    }
+  }
+
+  const changes: string[] = [];
+  if (customerName !== existing.customerName) {
+    changes.push("تحديث اسم الزبون");
+  }
+  if (customerPhone !== existing.customerPhone) {
+    changes.push("تحديث رقم الجوال");
+  }
+  if (deviceModel !== existing.deviceModel) {
+    changes.push("تحديث موديل الجهاز");
+  }
+  if (issueDescription !== existing.issueDescription) {
+    changes.push("تحديث وصف العطل");
+  }
+  if (estimatedCost !== existing.estimatedCost) {
+    changes.push(
+      estimatedCost !== null
+        ? `تحديث التكلفة التقديرية إلى ${formatCurrency(estimatedCost)}`
+        : "إزالة التكلفة التقديرية",
+    );
+  }
+  if (nextTechnicianId !== existing.technicianId) {
+    changes.push(
+      nextTechnicianName
+        ? `إسناد التذكرة إلى ${nextTechnicianName}`
+        : "إلغاء إسناد التقني",
+    );
+  }
+
+  if (changes.length === 0) {
+    return { success: "لا توجد تغييرات جديدة للحفظ." };
+  }
+
+  await db
+    .update(repairs)
+    .set({
+      customerName,
+      customerPhone,
+      deviceModel,
+      issueDescription,
+      estimatedCost,
+      technicianId: nextTechnicianId,
+      updatedAt: new Date(),
+    })
+    .where(eq(repairs.id, existing.id));
+
+  updateTag("repairs");
+  updateTag(`repair:${existing.trackingCode}`);
+
+  after(async () => {
+    await db.insert(repairLogs).values({
+      repairId: existing.id,
+      actorId: user.id,
+      fromStatus: existing.status,
+      toStatus: existing.status,
+      note: changes.join(" · "),
+    });
+  });
+
+  return {
+    success: "تم حفظ تعديلات التذكرة بنجاح.",
   };
 }

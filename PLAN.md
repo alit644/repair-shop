@@ -133,15 +133,15 @@
 ## المرحلة 8 — تعديل التذكرة والملاحظة اليدوية (`feat/v1.1-repair-editing`)
 - **الهدف:** تمكين الطاقم من تحديث بيانات التذكرة بعد الفحص (التكلفة، إسناد التقني، تصحيح البيانات) وكتابة ملاحظة الزبون يدوياً بدون الاعتماد الحصري على AI.
 - **الملفات والخطوات:**
-  - [ ] `features/repairs/actions.ts`:
+  - [x] `features/repairs/actions.ts`:
     - `updateRepairDetailsAction`: تحديث `estimatedCost`، `technicianId` (للمدير فقط)، وبيانات الجهاز/الزبون عند التصحيح، مع فحص الجلسة والدور والملكية + `updateTag` + تسجيل التعديل في `repair_logs` عبر `after()`.
     - `saveCustomerNoteAction`: حفظ `customerNote` يدوياً مباشرة (كبديل سريع عند تعذّر AI أو للتحديثات القصيرة).
-  - [ ] `features/repairs/components/` — إضافة نموذج تعديل التذكرة في صفحة التفاصيل + زر حفظ يدوي داخل `customer-note-generator.tsx`.
-  - [ ] `app/dashboard/[id]/page.tsx` — ربط نموذج التعديل وتمرير قائمة التقنيين للمدير.
+  - [x] `features/repairs/components/` — إضافة نموذج تعديل التذكرة في صفحة التفاصيل (`edit-repair-form.tsx`) + حفظ يدوي داخل `customer-note-generator.tsx`.
+  - [x] `app/dashboard/[id]/page.tsx` — ربط نموذج التعديل وتمرير قائمة التقنيين للمدير.
 - **شرط الإنجاز (Done):**
-  - [ ] المدير يستطيع إسناد/نقل أي تذكرة لتقني آخر وتعديل التكلفة بعد الفحص.
-  - [ ] الفني يستطيع حفظ ملاحظة للزبون يدوياً أو عبر Gemini، وتظهر فوراً في `/track/[code]`.
-  - [ ] `code review` وفق [ARCHITECTURE.md](./ARCHITECTURE.md) + `tsc --noEmit` + `pnpm lint`.
+  - [x] المدير يستطيع إسناد/نقل أي تذكرة لتقني آخر وتعديل التكلفة بعد الفحص.
+  - [x] الفني يستطيع حفظ ملاحظة للزبون يدوياً أو عبر Gemini، وتظهر فوراً في `/track/[code]`.
+  - [x] `code review` وفق [ARCHITECTURE.md](./ARCHITECTURE.md) + `tsc --noEmit` + `pnpm lint`.
 
 ---
 
