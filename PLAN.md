@@ -115,7 +115,7 @@
 
 ---
 
-## المرحلة 7 — تحصين الأمان والاستقرار وقاعدة البيانات (`fix/v1.1-security-hardening`)
+## المرحلة 7 — تحصين الأمان والاستقرار وقاعدة البيانات (`fix/v1.1-security-hardening`) — ✅ مدمجة (PR #6)
 - **الهدف:** إزالة أي نقاط ضعف حرجة قبل النشر الفعلي على بيئة الإنتاج.
 - **الملفات والخطوات:**
   - [x] `features/auth/session.ts` — إزالة `dev-only-fallback-secret` في الإنتاج، ورمي `Error` صريح إذا كان `AUTH_SECRET` مفقوداً أو أقصر من 32 حرفاً.
@@ -123,14 +123,15 @@
   - [x] `db/schema.ts` — إضافة فهارس (`index`) على `repairs.technicianId` و `repairs.status` و `repairLogs.repairId` + تشغيل `npx drizzle-kit push`.
   - [x] `lib/rate-limit.ts` + `features/auth/actions.ts` + `features/repairs/actions.ts` — إضافة Rate Limiting بسيط على `loginUser` و `generateCustomerNoteAction`.
   - [x] `lib/ai.ts` — ضبط الموديل الافتراضي إلى `gemini-2.5-flash` (أسرع وأقل تكلفة للتلخيص) مع بقاء `GEMINI_MODEL` قابلاً للتخصيص.
+  - [x] `.github/workflows/ci.yml` + `pnpm-workspace.yaml` — إعداد GitHub Actions CI (`typegen` + `tsc` + `lint` + `build`).
 - **شرط الإنجاز (Done):**
   - [x] التطبيق يرفض التشغيل في الإنتاج بدون `AUTH_SECRET` قوي.
   - [x] توليد `trackingCode` محمي ضد التصادم والتخمين، وفهارس DB مطبّقة على Neon.
-  - [ ] `npx tsc --noEmit` و `pnpm lint` بدون أخطاء + Merge إلى `main`.
+  - [x] `npx tsc --noEmit` و `pnpm lint` و `pnpm build` و GitHub CI بدون أخطاء + Merge إلى `main`.
 
 ---
 
-## المرحلة 8 — تعديل التذكرة والملاحظة اليدوية (`feat/v1.1-repair-editing`)
+## المرحلة 8 — تعديل التذكرة والملاحظة اليدوية (`feat/v1.1-repair-editing`) — ✅ مدمجة (PR #7)
 - **الهدف:** تمكين الطاقم من تحديث بيانات التذكرة بعد الفحص (التكلفة، إسناد التقني، تصحيح البيانات) وكتابة ملاحظة الزبون يدوياً بدون الاعتماد الحصري على AI.
 - **الملفات والخطوات:**
   - [x] `features/repairs/actions.ts`:

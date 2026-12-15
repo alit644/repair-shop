@@ -31,9 +31,9 @@
 - **DB & Auth:** Neon PostgreSQL (`@neondatabase/serverless`) + `drizzle-orm` + `jose` (`6.3.0`) + `bcryptjs` (`3.0.3`)
 - **Env:** `.env.local` يحتوي على `DATABASE_URL` و `AUTH_SECRET` (لا تعرض محتواه أبداً).
 - **حالة Git:**
-  - تم إنجاز ودمج **الإصدار `v1.0` بالكامل** (المراحل 0 إلى 6) على فرع `main` (`npx tsc --noEmit` و `pnpm lint` بدون أخطاء).
-  - **الخطوة التالية في Git:** إنشاء فرع `fix/v1.1-security-hardening` من `main` لبداية **الإصدار `v1.1` (جاهزية الإطلاق لورشة تصليح حقيقية)**.
-  - نتبع **GitHub Flow + Conventional Commits** (فرع لكل مرحلة → PR على GitHub → Merge إلى `main`).
+  - تم إصدار `v1.0.0` وإنجاز ودمج **المرحلتين 7 و 8 من `v1.1`** على `main` عبر PR #6 و PR #7 مع تفعيل GitHub Actions CI (`.github/workflows/ci.yml` — أخضر ✓).
+  - **الخطوة التالية في Git:** إنشاء فرع `feat/v1.1-dashboard-search` من `main` لبداية **المرحلة 9 (البحث والترقيم في `/dashboard`)**.
+  - نتبع **GitHub Flow + Conventional Commits** (فرع لكل مرحلة → PR على GitHub + CI أخضر → Merge إلى `main`).
 - **ملاحظة تقنية:** عند التبديل بين فروع Git أثناء تشغيل `pnpm dev` قد يتلف كاش Turbopack؛ الحل إيقاف السيرفر وحذف `.next` ثم إعادة التشغيل.
 
 ---
@@ -82,6 +82,18 @@
 - ✅ **المرحلة 6 — التحقق النهائي والبناء الإنتاجي (`chore/production-polish` — مدمجة، ختام `v1.0`):**
   - إضافة صفحة الهبوط العامة `app/page.tsx` مع نموذج البحث الفوري `TrackingLookupForm`، وتنسيق العملة وتوقيت دمشق (`lib/format.ts`)، وتطبيع أرقام واتساب السورية (`lib/whatsapp.ts`).
   - نجاح `npx next typegen` و `npx tsc --noEmit` و `pnpm lint` و `pnpm build`.
+- ✅ **المرحلة 7 (`v1.1`) — تحصين الأمان والاستقرار و CI (`fix/v1.1-security-hardening` — مدمجة عبر PR #6):**
+  - `features/auth/session.ts`: إلزام وجود `AUTH_SECRET` (32+ حرفاً) في الإنتاج ومنع fallback secret.
+  - `lib/rate-limit.ts` + `features/auth/actions.ts` + `features/repairs/actions.ts`: Rate Limiting على `loginUser` (IP + email) وعلى `generateCustomerNoteAction`.
+  - `features/repairs/actions.ts`: ترقية `generateTrackingCode()` إلى 6 خانات أبجدية-رقمية (`RP-7K4M9X`) بدون أحرف متشابهة + آلية Retry عند خطأ `23505`.
+  - `db/schema.ts`: إضافة 3 فهارس (`repairs_technician_id_idx`, `repairs_status_idx`, `repair_logs_repair_id_idx`) وتطبيقها على Neon (`drizzle-kit push`).
+  - `lib/ai.ts`: الموديل الافتراضي `gemini-2.5-flash`.
+  - `.github/workflows/ci.yml` + `pnpm-workspace.yaml` (`esbuild: true`): تفعيل CI تلقائي على `push`/`PR` (`typegen` + `tsc` + `lint` + `build`).
+- ✅ **المرحلة 8 (`v1.1`) — تعديل التذكرة والملاحظة اليدوية (`feat/v1.1-repair-editing` — مدمجة عبر PR #7):**
+  - `features/repairs/actions.ts`: إضافة `saveCustomerNoteAction` و `updateRepairDetailsAction` (مع حصر تغيير `technicianId` بالمدير فقط + تسجيل التغييرات الفعلية في `repair_logs` عبر `after()` + `updateTag`).
+  - `features/repairs/components/customer-note-generator.tsx`: شريط تبديل بين «توليد عبر Gemini» و «كتابة يدوية» مع زر واتساب.
+  - `features/repairs/components/edit-repair-form.tsx` + `app/dashboard/[id]/page.tsx`: نموذج تعديل قابل للفتح والإغلاق داخل تفاصيل التذكرة.
+  - **اختبار حيّ عبر المتصفح (`browser` QA):** نجحت كل المسارات بحساب تقني (`TECH VIEW`) مع `0` أخطاء Console و `0` أخطاء شبكة.
 
 ---
 
