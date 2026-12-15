@@ -70,7 +70,7 @@ export function CustomerNoteGenerator({
           </h2>
         </div>
         <span className="rounded border border-line-strong bg-ground px-2 py-0.5 font-mono text-xs text-ink-muted">
-          GEMINI PRO
+          GEMINI AI
         </span>
       </div>
 

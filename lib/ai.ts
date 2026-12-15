@@ -37,7 +37,7 @@ const SYSTEM_PROMPT = `أنت مساعد خدمة عملاء محترف في و�
 export async function generateCustomerSummary(
   input: CustomerSummaryInput,
 ): Promise<CustomerSummaryOutput> {
-  const modelId = process.env.GEMINI_MODEL || "gemini-2.5-pro";
+  const modelId = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 
   const costLine =
     input.estimatedCost !== null

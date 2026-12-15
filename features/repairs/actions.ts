@@ -2,6 +2,7 @@
 
 import { db } from "@/db";
 import { generateCustomerSummary } from "@/lib/ai";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { requireCurrentUser } from "../auth/dal";
 import {
   isRepairStatus,
@@ -16,8 +17,26 @@ import { randomInt } from "crypto";
 import { updateTag } from "next/cache";
 import { after } from "next/server";
 
+// أبجدية بدون أحرف متشابهة (0/O/1/I/L) لتقليل أخطاء القراءة والكتابة اليدوية
+const TRACKING_CODE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+const TRACKING_CODE_LENGTH = 6;
+const MAX_TRACKING_CODE_ATTEMPTS = 5;
+
+const AI_SUMMARY_WINDOW_MS = 10 * 60 * 1000;
+const AI_SUMMARY_USER_LIMIT = 15;
+
 function generateTrackingCode(): string {
-  return `RP-${randomInt(1000, 10000)}`;
+  let code = "";
+  for (let i = 0; i < TRACKING_CODE_LENGTH; i += 1) {
+    code += TRACKING_CODE_ALPHABET[randomInt(0, TRACKING_CODE_ALPHABET.length)];
+  }
+  return `RP-${code}`;
+}
+
+function isUniqueViolationError(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const err = error as { code?: unknown; cause?: { code?: unknown } };
+  return err.code === "23505" || err.cause?.code === "23505";
 }
 
 export async function createRepairAction(
@@ -84,24 +103,50 @@ export async function createRepairAction(
     }
   }
 
-  const trackingCode = generateTrackingCode();
+  let created: { id: number; trackingCode: string } | undefined;
 
-  const [created] = await db
-    .insert(repairs)
-    .values({
-      trackingCode,
-      customerName,
-      customerPhone,
-      deviceModel,
-      issueDescription,
-      status: "received",
-      estimatedCost,
-      technicianId,
-    })
-    .returning({
-      id: repairs.id,
-      trackingCode: repairs.trackingCode,
-    });
+  for (let attempt = 1; attempt <= MAX_TRACKING_CODE_ATTEMPTS; attempt += 1) {
+    const trackingCode = generateTrackingCode();
+    try {
+      const [inserted] = await db
+        .insert(repairs)
+        .values({
+          trackingCode,
+          customerName,
+          customerPhone,
+          deviceModel,
+          issueDescription,
+          status: "received",
+          estimatedCost,
+          technicianId,
+        })
+        .returning({
+          id: repairs.id,
+          trackingCode: repairs.trackingCode,
+        });
+
+      created = inserted;
+      break;
+    } catch (error) {
+      if (isUniqueViolationError(error) && attempt < MAX_TRACKING_CODE_ATTEMPTS) {
+        continue;
+      }
+      if (isUniqueViolationError(error)) {
+        return {
+          error: "تعذّر توليد رمز تتبّع فريد حالياً. يرجى إعادة المحاولة.",
+          fields,
+        };
+      }
+      throw error;
+    }
+  }
+
+  if (!created) {
+    return {
+      error: "تعذّر تسجيل التذكرة حالياً. يرجى إعادة المحاولة.",
+      fields,
+    };
+  }
 
   updateTag("repairs");
 
@@ -220,6 +265,19 @@ export async function generateCustomerNoteAction(
     return {
       error:
         "مفتاح GOOGLE_GENERATIVE_AI_API_KEY غير مضبوط في .env.local على السيرفر.",
+      technicalNote,
+    };
+  }
+
+  const aiLimit = checkRateLimit(`ai-summary:user:${user.id}`, {
+    limit: AI_SUMMARY_USER_LIMIT,
+    windowMs: AI_SUMMARY_WINDOW_MS,
+  });
+
+  if (!aiLimit.allowed) {
+    const waitMinutes = Math.max(1, Math.ceil(aiLimit.retryAfterSeconds / 60));
+    return {
+      error: `تم تجاوز حد توليد الملخّصات مؤقتاً. يرجى المحاولة بعد ${waitMinutes} دقيقة.`,
       technicalNote,
     };
   }
