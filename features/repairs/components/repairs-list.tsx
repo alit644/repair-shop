@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useOptimistic, useState, useTransition } from "react";
 import { formatCurrency } from "@/lib/format";
 import { updateRepairStatusAction } from "../actions";
+import { buildDashboardHref } from "../dashboard-url";
 import {
   REPAIR_STATUS_META,
   REPAIR_STATUSES,
@@ -14,6 +15,7 @@ import {
 type RepairsListProps = {
   repairs: RepairListItem[];
   activeStatus?: RepairStatus;
+  query?: string;
 };
 
 type OptimisticAction = {
@@ -21,7 +23,11 @@ type OptimisticAction = {
   nextStatus: RepairStatus;
 };
 
-export function RepairsList({ repairs, activeStatus }: RepairsListProps) {
+export function RepairsList({
+  repairs,
+  activeStatus,
+  query,
+}: RepairsListProps) {
   const [optimisticRepairs, applyOptimisticStatus] = useOptimistic(
     repairs,
     (currentRepairs, action: OptimisticAction) =>
@@ -55,6 +61,22 @@ export function RepairsList({ repairs, activeStatus }: RepairsListProps) {
     const activeLabel = activeStatus
       ? REPAIR_STATUS_META[activeStatus].label
       : null;
+    const trimmedQuery = query?.trim() ?? "";
+    const hasQuery = trimmedQuery.length > 0;
+
+    const emptyHeading = hasQuery
+      ? activeLabel
+        ? `لا توجد نتائج لـ «${trimmedQuery}» في مرحلة «${activeLabel}»`
+        : `لا توجد نتائج مطابقة لـ «${trimmedQuery}»`
+      : activeLabel
+        ? `لا توجد أجهزة في مرحلة «${activeLabel}»`
+        : "منضدة الصيانة فارغة حالياً";
+
+    const emptyDescription = hasQuery
+      ? "تأكد من رمز التتبّع أو رقم الجوال أو الاسم، أو امسح البحث للعودة إلى قائمة التذاكر."
+      : activeLabel
+        ? "اختر مرحلة أخرى من الشريط العلوي أو اعرض كل الأجهزة لمتابعة التذاكر المفتوحة."
+        : "ابدأ بتسجيل أول جهاز من نموذج الاستلام لتظهر تذكرته هنا مع رمز التتبّع.";
 
     return (
       <section
@@ -62,26 +84,27 @@ export function RepairsList({ repairs, activeStatus }: RepairsListProps) {
         className="flex min-h-64 flex-col items-center justify-center rounded-md border border-dashed border-line-strong bg-surface px-6 py-12 text-center"
       >
         <p className="font-mono text-xs tracking-wider text-ink-muted uppercase">
-          BENCH // EMPTY QUEUE
+          {hasQuery ? "BENCH // NO MATCHES" : "BENCH // EMPTY QUEUE"}
         </p>
-        <h2 className="mt-2 text-lg font-bold text-ink">
-          {activeLabel
-            ? `لا توجد أجهزة في مرحلة «${activeLabel}»`
-            : "منضدة الصيانة فارغة حالياً"}
-        </h2>
+        <h2 className="mt-2 text-lg font-bold text-ink">{emptyHeading}</h2>
         <p className="mt-2 max-w-md text-base leading-relaxed text-ink-secondary">
-          {activeLabel
-            ? "اختر مرحلة أخرى من الشريط العلوي أو اعرض كل الأجهزة لمتابعة التذاكر المفتوحة."
-            : "ابدأ بتسجيل أول جهاز من نموذج الاستلام لتظهر تذكرته هنا مع رمز التتبّع."}
+          {emptyDescription}
         </p>
-        {activeStatus && (
+        {hasQuery ? (
+          <Link
+            href={buildDashboardHref({ status: activeStatus })}
+            className="mt-5 inline-flex min-h-11 items-center rounded-md border border-line-strong bg-ground px-4 py-2 text-sm font-medium text-ink transition duration-150 hover:border-accent hover:text-accent"
+          >
+            مسح البحث
+          </Link>
+        ) : activeStatus ? (
           <Link
             href="/dashboard"
             className="mt-5 inline-flex min-h-11 items-center rounded-md border border-line-strong bg-ground px-4 py-2 text-sm font-medium text-ink transition duration-150 hover:border-accent hover:text-accent"
           >
             عرض كل الأجهزة
           </Link>
-        )}
+        ) : null}
       </section>
     );
   }

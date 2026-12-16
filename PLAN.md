@@ -146,15 +146,15 @@
 
 ---
 
-## المرحلة 9 — البحث والترقيم في لوحة الورشة (`feat/v1.1-dashboard-search`)
+## المرحلة 9 — البحث والترقيم في لوحة الورشة (`feat/v1.1-dashboard-search`) — ✅ مكتملة
 - **الهدف:** بقاء لوحة `/dashboard` سريعة وقابلة للاستخدام مع مئات وآلاف التذاكر.
 - **الملفات والخطوات:**
-  - [ ] `features/repairs/queries.ts` — دعم البحث (`q`: رمز التتبّع، اسم الزبون، رقم الجوال، موديل الجهاز) والترقيم (`page`, `pageSize`) على مستوى SQL في Neon بدلاً من تحميل كل الجدول في الذاكرة.
-  - [ ] `features/repairs/components/` — إضافة شريط بحث وأزرار تنقل بين الصفحات متكاملة مع `searchParams`.
-  - [ ] `app/dashboard/page.tsx` — قراءة `q` و `page` داخل `<Suspense>` وتمريرها للاستعلام.
+  - [x] `features/repairs/queries.ts` — دعم البحث (`q`: رمز التتبّع، اسم الزبون، رقم الجوال، موديل الجهاز) والترقيم (`page`, `pageSize`) على مستوى SQL في Neon بدلاً من تحميل كل الجدول في الذاكرة + كاش قائمة التقنيين (`cacheTag("technicians")`).
+  - [x] `features/repairs/dashboard-url.ts` + `features/repairs/components/` — بناء روابط موحّدة (`buildDashboardHref`)، شريط بحث بـ `next/form` (`repairs-search-bar.tsx`)، أزرار ترقيم (`pagination-controls.tsx`)، وتحديث `status-filter-rail.tsx` و `repairs-list.tsx`.
+  - [x] `app/dashboard/page.tsx` — قراءة `q` و `page` داخل `<Suspense>` وتمريرها للاستعلام.
 - **شرط الإنجاز (Done):**
-  - [ ] البحث برقم الجوال أو الاسم أو `RP-XXXX` يعيد النتائج الدقيقة حسب صلاحية المستخدم (`admin`/`tech`).
-  - [ ] الترقيم يعمل بسلاسة مع الفلترة بالحالة والبحث.
+  - [x] البحث برقم الجوال أو الاسم أو `RP-XXXX` يعيد النتائج الدقيقة حسب صلاحية المستخدم (`admin`/`tech`).
+  - [x] الترقيم يعمل بسلاسة مع الفلترة بالحالة والبحث (تم التحقق عبر `browser` QA + `tsc` + `lint` + `build`).
 
 ---
 
