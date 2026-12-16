@@ -4,7 +4,9 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { logoutUser } from "@/features/auth/actions";
 import { requireCurrentUser } from "@/features/auth/dal";
 import { CreateRepairForm } from "@/features/repairs/components/create-repair-form";
+import { PaginationControls } from "@/features/repairs/components/pagination-controls";
 import { RepairsList } from "@/features/repairs/components/repairs-list";
+import { RepairsSearchBar } from "@/features/repairs/components/repairs-search-bar";
 import { StatusFilterRail } from "@/features/repairs/components/status-filter-rail";
 import {
   getRepairsForCurrentUser,
@@ -15,6 +17,21 @@ import { isRepairStatus } from "@/features/repairs/types";
 export const metadata: Metadata = {
   title: "لوحة الورشة | نظام صيانة الأجهزة",
 };
+
+type DashboardSearchParams = Awaited<PageProps<"/dashboard">["searchParams"]>;
+
+function readFirstParam(
+  params: DashboardSearchParams,
+  key: string,
+): string | undefined {
+  const value = params[key];
+  return Array.isArray(value) ? value[0] : value;
+}
+
+function parsePageParam(value: string | undefined): number {
+  const parsed = Number.parseInt(value ?? "", 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+}
 
 export default function DashboardPage({
   searchParams,
@@ -40,13 +57,17 @@ async function DashboardContent({
     searchParams,
   ]);
 
-  const rawStatus = Array.isArray(resolvedSearchParams.status)
-    ? resolvedSearchParams.status[0]
-    : resolvedSearchParams.status;
+  const rawStatus = readFirstParam(resolvedSearchParams, "status");
   const activeStatus = isRepairStatus(rawStatus) ? rawStatus : undefined;
+  const searchQuery = readFirstParam(resolvedSearchParams, "q")?.trim() ?? "";
+  const requestedPage = parsePageParam(readFirstParam(resolvedSearchParams, "page"));
 
-  const [{ repairs, counts }, technicians] = await Promise.all([
-    getRepairsForCurrentUser(activeStatus),
+  const [{ repairs, counts, pagination }, technicians] = await Promise.all([
+    getRepairsForCurrentUser({
+      status: activeStatus,
+      query: searchQuery,
+      page: requestedPage,
+    }),
     user.role === "admin" ? getTechnicians() : Promise.resolve([]),
   ]);
 
@@ -90,7 +111,11 @@ async function DashboardContent({
       </header>
 
       {/* شريط المراحل والعدادات المتصل */}
-      <StatusFilterRail counts={counts} activeStatus={activeStatus} />
+      <StatusFilterRail
+        counts={counts}
+        activeStatus={activeStatus}
+        query={searchQuery}
+      />
 
       {/* منطقة العمل: سجل الأجهزة + لوح استلام جهاز جديد */}
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_23rem] lg:items-start">
@@ -100,11 +125,27 @@ async function DashboardContent({
               تذاكر الأجهزة على المنضدة
             </h2>
             <span className="font-mono text-xs tabular-nums text-ink-muted">
-              {repairs.length} تذكرة
+              {pagination.totalItems} تذكرة
             </span>
           </div>
 
-          <RepairsList repairs={repairs} activeStatus={activeStatus} />
+          <RepairsSearchBar
+            initialQuery={searchQuery}
+            activeStatus={activeStatus}
+            totalResults={pagination.totalItems}
+          />
+
+          <RepairsList
+            repairs={repairs}
+            activeStatus={activeStatus}
+            query={searchQuery}
+          />
+
+          <PaginationControls
+            pagination={pagination}
+            activeStatus={activeStatus}
+            query={searchQuery}
+          />
         </div>
 
         <aside className="lg:sticky lg:top-6">

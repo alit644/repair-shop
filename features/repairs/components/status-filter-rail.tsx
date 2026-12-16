@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buildDashboardHref } from "../dashboard-url";
 import {
   REPAIR_STATUS_META,
   REPAIR_STATUSES,
@@ -9,11 +10,13 @@ import {
 type StatusFilterRailProps = {
   counts: RepairStatusCounts;
   activeStatus?: RepairStatus;
+  query?: string;
 };
 
 export function StatusFilterRail({
   counts,
   activeStatus,
+  query,
 }: StatusFilterRailProps) {
   const isAllActive = !activeStatus;
 
@@ -21,7 +24,7 @@ export function StatusFilterRail({
     <nav aria-label="فلترة الأجهزة حسب مرحلة الصيانة" className="w-full">
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
         <Link
-          href="/dashboard"
+          href={buildDashboardHref({ query })}
           aria-current={isAllActive ? "page" : undefined}
           className={`group flex min-h-11 flex-col justify-between rounded-md border px-3.5 py-3 transition duration-150 ease-out ${
             isAllActive
@@ -56,7 +59,7 @@ export function StatusFilterRail({
           return (
             <Link
               key={status}
-              href={`/dashboard?status=${status}`}
+              href={buildDashboardHref({ status, query })}
               aria-current={isActive ? "page" : undefined}
               className={`group flex min-h-11 flex-col justify-between rounded-md border px-3.5 py-3 transition duration-150 ease-out ${
                 isActive

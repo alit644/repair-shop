@@ -31,8 +31,8 @@
 - **DB & Auth:** Neon PostgreSQL (`@neondatabase/serverless`) + `drizzle-orm` + `jose` (`6.3.0`) + `bcryptjs` (`3.0.3`)
 - **Env:** `.env.local` يحتوي على `DATABASE_URL` و `AUTH_SECRET` (لا تعرض محتواه أبداً).
 - **حالة Git:**
-  - تم إصدار `v1.0.0` وإنجاز ودمج **المرحلتين 7 و 8 من `v1.1`** على `main` عبر PR #6 و PR #7 مع تفعيل GitHub Actions CI (`.github/workflows/ci.yml` — أخضر ✓).
-  - **الخطوة التالية في Git:** إنشاء فرع `feat/v1.1-dashboard-search` من `main` لبداية **المرحلة 9 (البحث والترقيم في `/dashboard`)**.
+  - تم إصدار `v1.0.0` وإنجاز ودمج **المراحل 7 و 8 من `v1.1`** على `main` عبر PR #6 و PR #7 مع تفعيل GitHub Actions CI (`.github/workflows/ci.yml` — أخضر ✓)، وإنجاز **المرحلة 9** على فرع `feat/v1.1-dashboard-search`.
+  - **الخطوة التالية في Git:** بعد دمج PR المرحلة 9 في `main`، إنشاء فرع `feat/v1.1-workshop-ops` لبداية **المرحلة 10 (التشغيل الكامل، إدارة الطاقم، والاختبارات)**.
   - نتبع **GitHub Flow + Conventional Commits** (فرع لكل مرحلة → PR على GitHub + CI أخضر → Merge إلى `main`).
 - **ملاحظة تقنية:** عند التبديل بين فروع Git أثناء تشغيل `pnpm dev` قد يتلف كاش Turbopack؛ الحل إيقاف السيرفر وحذف `.next` ثم إعادة التشغيل.
 
@@ -94,16 +94,24 @@
   - `features/repairs/components/customer-note-generator.tsx`: شريط تبديل بين «توليد عبر Gemini» و «كتابة يدوية» مع زر واتساب.
   - `features/repairs/components/edit-repair-form.tsx` + `app/dashboard/[id]/page.tsx`: نموذج تعديل قابل للفتح والإغلاق داخل تفاصيل التذكرة.
   - **اختبار حيّ عبر المتصفح (`browser` QA):** نجحت كل المسارات بحساب تقني (`TECH VIEW`) مع `0` أخطاء Console و `0` أخطاء شبكة.
+- ✅ **المرحلة 9 (`v1.1`) — البحث والترقيم في لوحة الورشة (`feat/v1.1-dashboard-search`):**
+  - `features/repairs/queries.ts`: ترقية `getRepairsForCurrentUser({ status, query, page, pageSize })` للبحث بـ `ilike` (مع تهريب محارف الـ wildcard) والترقيم بـ `limit`/`offset` وحساب العدادات بـ `GROUP BY` في Neon، مع كاش للتصفح العادي + إضافة `fetchTechniciansCached` (`"use cache"` + `cacheLife("minutes")` + `cacheTag("technicians")`).
+  - `features/repairs/dashboard-url.ts`: دالة موحّدة `buildDashboardHref` لبناء روابط `/dashboard`.
+  - `features/repairs/components/repairs-search-bar.tsx` + `pagination-controls.tsx` + تحديث `status-filter-rail.tsx` و `repairs-list.tsx` + ربطها في `app/dashboard/page.tsx`: Server Components بالكامل مع `<Form action="/dashboard">` من `next/form`.
+  - **اختبار حيّ عبر المتصفح (`browser` QA):** نجحت كل مسارات البحث والترقيم ودمج الفلاتر و Clamp الصفحات بحساب `ADMIN VIEW` مع `0` أخطاء Console و `0` أخطاء شبكة.
 
 ---
 
 ## 4. من أين تبدأ الجلسة القادمة؟ (الخطوة التالية مباشرة)
 
-### 🎯 الإصدار `v1.1` — المرحلة 9: البحث والترقيم في لوحة الورشة (`feat/v1.1-dashboard-search`)
+### 🎯 الإصدار `v1.1` — المرحلة 10: التشغيل الكامل، إدارة الطاقم، والاختبارات (`feat/v1.1-workshop-ops`)
 > **تذكير مهم بأسلوب الشغل:** اكتب **ملفاً واحداً فقط في كل مرة** واشرحه بالتفصيل ثم انتظر موافقة المستخدم قبل الانتقال للملف التالي!
-*(تم إنجاز المرحلتين 7 و 8 من `v1.1`)* — راجع تفاصيل المراحل 9–10 في `PLAN.md`:
-1. تحديث `features/repairs/queries.ts` لدعم البحث (`q`) والترقيم (`page`, `pageSize`) على مستوى SQL في Neon.
-2. إضافة شريط بحث وأزرار ترقيم في `features/repairs/components/` وربطها بـ `searchParams` في `app/dashboard/page.tsx`.
+> **تذكير تقني مهم للمرحلة 10:** عند إضافة أو تعديل تقني في صفحة إدارة الطاقم `/dashboard/staff`، تذكّر استدعاء `updateTag("technicians")` لتحديث كاش `fetchTechniciansCached` فوراً!
+
+راجع تفاصيل المرحلة 10 في `PLAN.md`:
+1. إضافة حالة `cancelled` (ملغى / تعذّر الإصلاح) + تخصيص بيانات الورشة في وصل الطباعة عبر متغيرات البيئة.
+2. بناء صفحة إدارة الطاقم `/dashboard/staff` المحمية للمدير فقط (إضافة تقني / تغيير كلمة المرور + `updateTag("technicians")`).
+3. إضافة اختبارات آلية (`unit` / `integration`) لصلاحيات `admin`/`tech`، تطبيع أرقام واتساب، والتحقق من الـ Actions الحرجة.
 
 ---
 
